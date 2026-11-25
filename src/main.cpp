@@ -90,7 +90,7 @@ void autonomous() {
  * task, not resume it from where it left off.
  */
 void opcontrol() {
-	int level = 0;
+	int level = 1;
 	uint32_t tiempoInicio = 0;;
 	while (true) {
 
@@ -167,16 +167,18 @@ void opcontrol() {
 
 		
 		
-		if(!master.get_digital(pros::E_CONTROLLER_DIGITAL_L2) && (pros::millis() - tiempoInicio) >= 250) {
+		if(!master.get_digital(pros::E_CONTROLLER_DIGITAL_L2) && (pros::millis() - tiempoInicio) >= 250 && !master.get_digital(pros::E_CONTROLLER_DIGITAL_R2)) {
 			setLevelElevator(level);
 		}
 		
 
 		
 
-		if (master.get_digital(pros::E_CONTROLLER_DIGITAL_R2)) {
+		if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_R2)) {
 			piston.extend();
-			elevator.move_relative(-50, 200);     
+			if (level != 0) {
+				elevator.move_relative(-200, 200);
+			}
 		}	
 
 		pros::delay(20);	

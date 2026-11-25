@@ -201,7 +201,7 @@ pros::Task screen_task([]() {
         pros::lcd::print(4, "X: %f", chassis.getPose().x); // x
         pros::lcd::print(5, "Y: %f", chassis.getPose().y); // y
         pros::lcd::print(6, "Theta: %f", chassis.getPose().theta);
-        //pros::lcd::print(2, "Elevator: %f", elevator.get_position()); // elevator position
+        pros::lcd::print(2, "Elevator: %f", elevator.get_position()); // elevator position
         pros::lcd::print(7, "Goal: %d", calculateNearGoal());
         
         // delay to save resources
