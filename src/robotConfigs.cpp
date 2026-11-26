@@ -28,7 +28,7 @@ pros::MotorGroup left_motor_group({-11, -12, 19}, pros::v5::MotorGears::blue);
 
 pros::MotorGroup elevator({15, 8}, pros::v5::MotorGears::green);
 
-pros::Motor toggle(17, pros::v5::MotorGears::red);
+pros::Motor toggle(-17, pros::v5::MotorGears::red);
 
 // drivetrain settings
 lemlib::Drivetrain drivetrain(&left_motor_group, // left motor group (swapped to invert turn)
