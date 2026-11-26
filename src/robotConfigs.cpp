@@ -28,7 +28,7 @@ pros::MotorGroup left_motor_group({-11, -12, 19}, pros::v5::MotorGears::blue);
 
 pros::MotorGroup elevator({15, 8}, pros::v5::MotorGears::green);
 
-pros::Motor toggle(17, pros::v5::MotorGears::green);
+pros::Motor toggle(17, pros::v5::MotorGears::red);
 
 // drivetrain settings
 lemlib::Drivetrain drivetrain(&left_motor_group, // left motor group (swapped to invert turn)
@@ -143,11 +143,11 @@ void setLevelElevator(int level) {
         elevator.move_absolute(15, 200);
     } else if (level == 1) {
         if (calculateNearGoal() == 0) {
-            elevator.move_absolute(1700, 200); //
+            elevator.move_absolute(1750, 200); //
         } else if (calculateNearGoal() == 1 || calculateNearGoal() == 4) {
-            elevator.move_absolute(1230, 200); //
+            elevator.move_absolute(1300, 200); //
         } else if (calculateNearGoal() == 2 || calculateNearGoal() == 3) {
-            elevator.move_absolute(750, 200); //
+            elevator.move_absolute(950, 200); //
         }
     } else if (level == 2) {
         if (calculateNearGoal() == 0) {

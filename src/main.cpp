@@ -121,7 +121,7 @@ void opcontrol() {
 			if ((currentAlliance == RED) ? isToggleRED() : isToggleBLUE()) {
 				toggle.move_velocity(0);
 			} else {
-				toggle.move_velocity(200);
+				toggle.move_velocity(100);
 			}	
 		} else {
 			sensor.set_led_pwm(0);
@@ -177,7 +177,7 @@ void opcontrol() {
 		if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_R2)) {
 			piston.extend();
 			if (level != 0) {
-				elevator.move_relative(-200, 200);
+				elevator.move_relative(-300, 200);
 			}
 		}	
 
