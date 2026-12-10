@@ -26,9 +26,9 @@ pros::MotorGroup right_motor_group({1, 2, -9}, pros::v5::MotorGears::blue);
 // right motor group
 pros::MotorGroup left_motor_group({-11, -12, 19}, pros::v5::MotorGears::blue);
 
-pros::MotorGroup elevator({15, 8}, pros::v5::MotorGears::green);
+pros::MotorGroup elevator({-15, -8}, pros::v5::MotorGears::green);
 
-pros::Motor toggle(-17, pros::v5::MotorGears::red);
+pros::Motor toggle(17, pros::v5::MotorGears::red);
 
 // drivetrain settings
 lemlib::Drivetrain drivetrain(&left_motor_group, // left motor group (swapped to invert turn)
@@ -40,7 +40,7 @@ lemlib::Drivetrain drivetrain(&left_motor_group, // left motor group (swapped to
 );
 
 // imu
-pros::Imu imu(20);
+pros::Imu imu(10);
 // horizontal tracking wheel encoder
 pros::v5::AIVision vision(14);
 
