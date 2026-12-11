@@ -18,9 +18,9 @@
 
 pros::Controller master(pros::E_CONTROLLER_MASTER);
 
-pros::adi::Pneumatics piston('A', false, false);
+pros::adi::Pneumatics piston('B', false, false); // garra (antes puerto A)
 
-pros::adi::Pneumatics wrist('B', false, false);
+pros::adi::Pneumatics wrist('A', false, false); // giro 180 de la garra (antes puerto B)
 
 pros::MotorGroup right_motor_group({1, 2, -9}, pros::v5::MotorGears::blue);
 // right motor group
@@ -167,11 +167,27 @@ void setLevelElevator(int level) {
         }
     } else if (level == 4) {
         if (calculateNearGoal() == 0) {
-            elevator.move_absolute(3600, 200); //
+            elevator.move_absolute(4600, 200); //3600
         } else if (calculateNearGoal() == 1 || calculateNearGoal() == 4) {
             elevator.move_absolute(4050, 200); //
         } else if (calculateNearGoal() == 2 || calculateNearGoal() == 3) {
             elevator.move_absolute(3800, 200); //
+        }
+    } else if (level == 5) {
+        if (calculateNearGoal() == 0) {
+            elevator.move_absolute(5600, 200); // 4600 + 1000
+        } else if (calculateNearGoal() == 1 || calculateNearGoal() == 4) {
+            elevator.move_absolute(4900, 200); // 4050 + 850
+        } else if (calculateNearGoal() == 2 || calculateNearGoal() == 3) {
+            elevator.move_absolute(4780, 200); // 3800 + 980
+        }
+    } else if (level == 6) { // nivel 5 + 350
+        if (calculateNearGoal() == 0) {
+            elevator.move_absolute(5950, 200); // 5600 + 350
+        } else if (calculateNearGoal() == 1 || calculateNearGoal() == 4) {
+            elevator.move_absolute(5250, 200); // 4900 + 350
+        } else if (calculateNearGoal() == 2 || calculateNearGoal() == 3) {
+            elevator.move_absolute(5130, 200); // 4780 + 350
         }
     }
 }

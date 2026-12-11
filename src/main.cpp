@@ -135,8 +135,8 @@ void opcontrol() {
 		if (master.get_analog(pros::E_CONTROLLER_ANALOG_RIGHT_Y) >= 120) {
 			if (!isJoystick) {
 				level += 1;
-				if (level > 4) {
-					level = 4;
+				if (level > 6) {
+					level = 6;
 				}
 				isJoystick = true;
 			}

@@ -3,7 +3,7 @@
 #include "main.h"
 #include <any>
 
-int maxHeight = 4050;
+int maxHeight = 5950;
 int minHeight = 15;
 int minWristPosition = 200;
 
