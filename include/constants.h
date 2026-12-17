@@ -46,40 +46,53 @@ constexpr int ELEVATOR_RPM = 200;
 // Tipos de goal. Cada meta de GOAL_POSES usa uno:
 //   0 = centro (tall), 1 = neutral (short), 2 = alianza.
 constexpr int GOAL_TYPE[GOAL_COUNT] = {0, 1, 2, 2, 1};
-constexpr double GOAL_HEIGHT_IN[3] = {8.77, 5.77, 3.25};  // tall, short, alianza
-constexpr double SCORING_OBJECT_HEIGHT_IN = 6.5;          // pin y cup miden ~6.5"
+// Alturas de las goals: tall 8.77", short 5.77", alianza 3.25". Pin y cup miden ~6.5".
 
-// --- Medidas del robot --------------------------------------------------------
-// En el nivel 0 la garra queda a la altura del centro de un pin en el piso.
+// --- Calibración del elevador -------------------------------------------------
+// Todas las alturas se miden DEL PISO A LA MITAD DE LA PINZA (~mitad del pin).
+// En el nivel 0 la pinza queda a la mitad de un pin parado en el piso.
 constexpr double CLAW_LOWEST_IN = 3.25;
-// Grados del motor por pulgada de subida. Calculado de los valores que el
-// equipo ya había calibrado a mano (error < 0.4"). AJUSTAR si se mide otro.
-constexpr double ELEVATOR_DEG_PER_IN = 143.1;
-// Cuánto arriba de la pila queda la base del pin al soltarlo.
-constexpr double PLACE_CLEARANCE_IN = 3.2;
-// Cuánto sube cada nivel (una pieza más en la pila).
-constexpr double LEVEL_STEP_IN = SCORING_OBJECT_HEIGHT_IN;
-
-constexpr double ELEVATOR_LEVEL0_POSITION = 15;  // un poco arriba del tope
+constexpr double ELEVATOR_LEVEL0_POSITION = 15;  // grados; un poco arriba del tope
+// Grados del motor por pulgada de subida (100° = 0.71"; 1 vuelta = 2.55").
+// Medido en el robot (2026-12-17) en la goal de alianza: nivel 0 = 3.25",
+// nivel 1 = 10.25", nivel 2 = 15.75", nivel 3 = 23" (con 143.1 °/in).
+// Ajuste por mínimos cuadrados desde el nivel 0 = 141.1 °/in.
+constexpr double ELEVATOR_DEG_PER_IN = 141.1;
 
 // Límites de seguridad: ninguna orden del teleop pasa de aquí.
 constexpr double ELEVATOR_MIN_POSITION = 0;
-constexpr double ELEVATOR_MAX_POSITION = 5950;  // ~44.8" de garra; probado en el robot
+constexpr double ELEVATOR_MAX_POSITION = 5950;  // ~45.3" de pinza; probado en el robot
 
-// Pulgadas que sube la garra para el nivel indicado en ese tipo de goal.
-//   nivel 1 = goal vacía, nivel 2 = con 1 pieza, etc.
-constexpr double levelRiseInches(int level, int goalType) {
-    return GOAL_HEIGHT_IN[goalType] + PLACE_CLEARANCE_IN + LEVEL_STEP_IN * (level - 1);
+// Altura de la pinza (pulgadas, piso a mitad de la pinza) por nivel y goal.
+// AJUSTAR AQUÍ celda por celda según lo que se vea en el robot.
+// Cálculo inicial: altura de la goal + 3.2" de margen + 6.5" por pieza ya
+// apilada + 3.25" (media pieza). Nivel 1 = goal vacía, nivel 2 = 1 pieza, etc.
+// Al soltar (R2) baja ELEVATOR_RELEASE_DROP_IN, así que la base de la pieza
+// queda ~1.1" arriba de la pila antes de abrirse.
+//                                                   tall   short  alianza
+constexpr double ELEVATOR_LEVEL_HEIGHT_IN[ELEVATOR_MAX_LEVEL + 1][3] = {
+    { 3.25,  3.25,  3.25},  // nivel 0: abajo (recoger)
+    {15.22, 12.22,  9.70},  // nivel 1
+    {21.72, 18.72, 16.20},  // nivel 2
+    {28.22, 25.22, 22.70},  // nivel 3
+    {34.72, 31.72, 29.20},  // nivel 4
+    {41.22, 38.22, 35.70},  // nivel 5
+    {45.30, 44.72, 42.20},  // nivel 6 (tall topa en el máximo del elevador)
+};
+
+// Convierte altura de pinza (pulgadas) a posición del elevador (grados).
+constexpr double elevatorPositionForHeight(double clawHeightIn) {
+    return ELEVATOR_LEVEL0_POSITION + (clawHeightIn - CLAW_LOWEST_IN) * ELEVATOR_DEG_PER_IN;
 }
 
 // Posición del elevador (grados) para el nivel y tipo de goal.
 constexpr double elevatorTarget(int level, int goalType) {
-    return (level <= 0) ? ELEVATOR_LEVEL0_POSITION
-                        : levelRiseInches(level, goalType) * ELEVATOR_DEG_PER_IN;
+    return elevatorPositionForHeight(ELEVATOR_LEVEL_HEIGHT_IN[level][goalType]);
 }
 
-// Cuánto baja el elevador al presionar R2 para soltar la pieza.
-constexpr double ELEVATOR_RELEASE_DROP = 300;
+// Cuánto baja el elevador al presionar R2 para soltar la pieza (≈300°).
+constexpr double ELEVATOR_RELEASE_DROP_IN = 2.13;
+constexpr double ELEVATOR_RELEASE_DROP = ELEVATOR_RELEASE_DROP_IN * ELEVATOR_DEG_PER_IN;
 
 // Tolerancia para considerar que el elevador ya llegó a su altura (autónomo).
 constexpr double ELEVATOR_TOLERANCE = 50;
