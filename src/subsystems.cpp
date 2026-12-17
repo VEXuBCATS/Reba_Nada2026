@@ -67,8 +67,8 @@ void setSelection(bool reset, bool increment) {
 
 void setElevatorLevel(int level) {
     level = std::clamp(level, 0, ELEVATOR_MAX_LEVEL);
-    const int column = GOAL_HEIGHT_COLUMN[updateNearestGoal()];
-    const double target = std::clamp(ELEVATOR_LEVELS[level][column],
+    const int goalType = GOAL_TYPE[updateNearestGoal()];
+    const double target = std::clamp(elevatorTarget(level, goalType),
                                      ELEVATOR_MIN_POSITION, ELEVATOR_MAX_POSITION);
     elevator.move_absolute(target, ELEVATOR_RPM);
 }

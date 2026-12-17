@@ -42,24 +42,41 @@ constexpr double GOAL_SWITCH_MARGIN_IN = 6.0;
 constexpr int ELEVATOR_MAX_LEVEL = 6;
 constexpr int ELEVATOR_RPM = 200;
 
-// Las metas tienen distintas alturas. Cada meta usa una columna de la tabla:
-//   columna 0 = centro (meta 0), 1 = metas 1 y 4, 2 = metas 2 y 3.
-constexpr int GOAL_HEIGHT_COLUMN[GOAL_COUNT] = {0, 1, 2, 2, 1};
+// --- Alturas del juego (Override 2026-27, manual oficial) -------------------
+// Tipos de goal. Cada meta de GOAL_POSES usa uno:
+//   0 = centro (tall), 1 = neutral (short), 2 = alianza.
+constexpr int GOAL_TYPE[GOAL_COUNT] = {0, 1, 2, 2, 1};
+constexpr double GOAL_HEIGHT_IN[3] = {8.77, 5.77, 3.25};  // tall, short, alianza
+constexpr double SCORING_OBJECT_HEIGHT_IN = 6.5;          // pin y cup miden ~6.5"
 
-// Altura de cada nivel por columna.  { centro, metas 1/4, metas 2/3 }
-constexpr double ELEVATOR_LEVELS[ELEVATOR_MAX_LEVEL + 1][3] = {
-    {  15,   15,   15},  // nivel 0: abajo (recoger)
-    {1750, 1300,  950},  // nivel 1
-    {2600, 2200, 1750},  // nivel 2
-    {3600, 3200, 2820},  // nivel 3
-    {4600, 4050, 3800},  // nivel 4
-    {5600, 4900, 4780},  // nivel 5
-    {5950, 5250, 5130},  // nivel 6: nivel 5 + 350
-};
+// --- Medidas del robot --------------------------------------------------------
+// En el nivel 0 la garra queda a la altura del centro de un pin en el piso.
+constexpr double CLAW_LOWEST_IN = 3.25;
+// Grados del motor por pulgada de subida. Calculado de los valores que el
+// equipo ya había calibrado a mano (error < 0.4"). AJUSTAR si se mide otro.
+constexpr double ELEVATOR_DEG_PER_IN = 143.1;
+// Cuánto arriba de la pila queda la base del pin al soltarlo.
+constexpr double PLACE_CLEARANCE_IN = 3.2;
+// Cuánto sube cada nivel (una pieza más en la pila).
+constexpr double LEVEL_STEP_IN = SCORING_OBJECT_HEIGHT_IN;
+
+constexpr double ELEVATOR_LEVEL0_POSITION = 15;  // un poco arriba del tope
 
 // Límites de seguridad: ninguna orden del teleop pasa de aquí.
 constexpr double ELEVATOR_MIN_POSITION = 0;
-constexpr double ELEVATOR_MAX_POSITION = 5950;
+constexpr double ELEVATOR_MAX_POSITION = 5950;  // ~44.8" de garra; probado en el robot
+
+// Pulgadas que sube la garra para el nivel indicado en ese tipo de goal.
+//   nivel 1 = goal vacía, nivel 2 = con 1 pieza, etc.
+constexpr double levelRiseInches(int level, int goalType) {
+    return GOAL_HEIGHT_IN[goalType] + PLACE_CLEARANCE_IN + LEVEL_STEP_IN * (level - 1);
+}
+
+// Posición del elevador (grados) para el nivel y tipo de goal.
+constexpr double elevatorTarget(int level, int goalType) {
+    return (level <= 0) ? ELEVATOR_LEVEL0_POSITION
+                        : levelRiseInches(level, goalType) * ELEVATOR_DEG_PER_IN;
+}
 
 // Cuánto baja el elevador al presionar R2 para soltar la pieza.
 constexpr double ELEVATOR_RELEASE_DROP = 300;
