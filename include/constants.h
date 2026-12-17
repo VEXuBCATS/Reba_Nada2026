@@ -94,6 +94,16 @@ constexpr double MOTOR_TEMP_HOT_C = 55;      // rojo + aviso en el control
 constexpr int TOGGLE_RPM = 100;
 constexpr int COLOR_LED_PWM = 100;
 
+// Cada cuánto mide el sensor de color (ms). De fábrica son 100 ms; más bajo
+// = detecta antes y el toggle se pasa menos. Mínimo 3 ms.
+constexpr double COLOR_INTEGRATION_MS = 20;
+
+// Proximidad mínima (0 = nada, 255 = pegado) para confiar en el color. Así no
+// se detiene por el color del fondo cuando no hay pieza enfrente.
+// AJUSTAR: con L1 presionado, la barra inferior del brain muestra la
+// proximidad; poner un valor un poco menor al que da la pieza en su lugar.
+constexpr int COLOR_MIN_PROXIMITY = 100;
+
 // Rangos de hue (0-360) del sensor óptico.
 constexpr double RED_HUE_MIN = 345;   // el rojo da la vuelta: > 345 o < 15
 constexpr double RED_HUE_MAX = 15;

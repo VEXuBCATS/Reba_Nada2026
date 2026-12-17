@@ -14,7 +14,8 @@
 //    Stick izquierdo Y   avanzar / retroceder
 //    Stick derecho X     girar
 //    Stick derecho Y     subir / bajar un nivel del elevador (un toque = un nivel)
-//    L1 (mantener)       gira el toggle hasta detectar el color de la alianza
+//    L1 (mantener)       gira el toggle hasta detectar el color de la alianza;
+//                        se queda detenido (y vibra "..") hasta soltar L1
 //    L2 (mantener)       recoger: elevador abajo, garra abierta, muñeca normal
 //    R1                  gira la garra 180° (alterna)
 //    R2 (mantener)       soltar: abre la garra y baja el elevador un poco
@@ -50,6 +51,8 @@ void initialize() {
     elevator.set_brake_mode_all(pros::E_MOTOR_BRAKE_HOLD);
     elevator.tare_position_all();
     setElevatorLevel(0);
+
+    initToggle();
 }
 
 void disabled() {}
@@ -77,7 +80,11 @@ void opcontrol() {
                        master.get_analog(pros::E_CONTROLLER_ANALOG_RIGHT_X));
 
         // ---- Toggle -------------------------------------------------------
+        const bool wasStopped = isToggleStopped();
         runToggle(master.get_digital(pros::E_CONTROLLER_DIGITAL_L1));
+        if (!wasStopped && isToggleStopped()) {
+            rumbleController("..");  // encontró el color de la alianza
+        }
 
         // ---- Muñeca (giro de 180°) ----------------------------------------
         if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_R1)) {

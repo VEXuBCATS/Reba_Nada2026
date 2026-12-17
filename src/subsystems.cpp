@@ -115,13 +115,52 @@ bool isBlue(double hue) {
 }
 }  // namespace
 
+namespace {
+bool toggleActive = false;  // L1 presionado
+bool colorFound = false;    // ya encontró el color en esta presión de L1
+}  // namespace
+
+void initToggle() {
+    toggle.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);  // se frena en seco, sin inercia
+    colorSensor.set_integration_time(COLOR_INTEGRATION_MS);
+    colorSensor.set_led_pwm(0);
+}
+
+bool isPieceInFront() {
+    return colorSensor.get_proximity() >= COLOR_MIN_PROXIMITY;
+}
+
 bool isAllianceColorDetected() {
+    if (!isPieceInFront()) return false;
     const double hue = colorSensor.get_hue();
     return (currentAlliance == RED) ? isRed(hue) : isBlue(hue);
 }
 
 void runToggle(bool enabled) {
-    colorSensor.set_led_pwm(enabled ? COLOR_LED_PWM : 0);
-    const bool shouldSpin = enabled && !isAllianceColorDetected();
-    toggle.move_velocity(shouldSpin ? TOGGLE_RPM : 0);
+    if (!enabled) {
+        // Al soltar L1 se reinicia, para buscar de nuevo en la siguiente presión.
+        toggleActive = false;
+        colorFound = false;
+        colorSensor.set_led_pwm(0);
+        toggle.move_velocity(0);
+        return;
+    }
+
+    toggleActive = true;
+    colorSensor.set_led_pwm(COLOR_LED_PWM);
+
+    // Una vez que encuentra el color se queda detenido (aunque la pieza se
+    // mueva un poco) hasta soltar L1.
+    if (!colorFound && isAllianceColorDetected()) {
+        colorFound = true;
+    }
+    toggle.move_velocity(colorFound ? 0 : TOGGLE_RPM);
+}
+
+bool isToggleActive() {
+    return toggleActive;
+}
+
+bool isToggleStopped() {
+    return colorFound;
 }

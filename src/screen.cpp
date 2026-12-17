@@ -330,9 +330,17 @@ void updateScreen() {
     const double driveTemp = std::max(maxTemperature(leftMotors), maxTemperature(rightMotors));
     updateTemperature(driveTempDot, driveTempValue, driveTemp, shownDriveTempColor);
 
-    // Posición
-    const lemlib::Pose pose = chassis.getPose();
-    std::snprintf(text, sizeof(text), "X %.1f    Y %.1f    H %.1f", pose.x, pose.y, pose.theta);
+    // Barra inferior: con L1 muestra el sensor de color (para calibrarlo);
+    // si no, la posición del robot.
+    if (isToggleActive()) {
+        std::snprintf(text, sizeof(text), "Color  hue %.0f   prox %d   %s",
+                      colorSensor.get_hue(), static_cast<int>(colorSensor.get_proximity()),
+                      isToggleStopped() ? "LISTO" : "buscando");
+    } else {
+        const lemlib::Pose pose = chassis.getPose();
+        std::snprintf(text, sizeof(text), "X %.1f    Y %.1f    H %.1f", pose.x, pose.y,
+                      pose.theta);
+    }
     setText(poseLabel, text);
 
     // Batería

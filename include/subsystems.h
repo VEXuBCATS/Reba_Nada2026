@@ -48,11 +48,22 @@ double maxTemperature(const pros::MotorGroup& motors);
 // ----------------------------------------------------------------------------
 //  Toggle + sensor de color
 // ----------------------------------------------------------------------------
-// true si el sensor ve el color de nuestra alianza.
+// Configura motor (freno hold) y sensor (medición rápida). Llamar en initialize().
+void initToggle();
+
+// true si hay una pieza cerca del sensor (proximidad >= COLOR_MIN_PROXIMITY).
+bool isPieceInFront();
+
+// true si hay una pieza enfrente y es del color de nuestra alianza.
 bool isAllianceColorDetected();
 
-// enabled = true: prende el LED y gira el toggle hasta detectar nuestro color.
-// enabled = false: apaga el LED y detiene el toggle.
+// enabled = true (L1): prende el LED y gira el toggle hasta encontrar nuestro
+//   color; al encontrarlo se queda detenido hasta soltar L1.
+// enabled = false: apaga el LED, detiene el toggle y reinicia la búsqueda.
 void runToggle(bool enabled);
+
+// Para las pantallas: L1 presionado / ya encontró el color.
+bool isToggleActive();
+bool isToggleStopped();
 
 #endif // _SUBSYSTEMS_H_
