@@ -65,12 +65,37 @@ void setSelection(bool reset, bool increment) {
 //  Elevador
 // ============================================================================
 
-void setElevatorLevel(int level) {
+namespace {
+int goalTypeOverride = GOAL_TYPE_AUTO;
+}  // namespace
+
+bool setGoalTypeOverride(int goalType) {
+    if (goalType < GOAL_TYPE_AUTO || goalType >= GOAL_TYPE_COUNT) return false;
+    const bool changed = goalType != goalTypeOverride;
+    goalTypeOverride = goalType;
+    return changed;
+}
+
+int getGoalTypeOverride() {
+    return goalTypeOverride;
+}
+
+int getActiveGoalType() {
+    const int nearest = updateNearestGoal();  // se calcula siempre, para las pantallas
+    return (goalTypeOverride != GOAL_TYPE_AUTO) ? goalTypeOverride : GOAL_TYPE[nearest];
+}
+
+double moveElevatorTo(int level, int goalType) {
     level = std::clamp(level, 0, ELEVATOR_MAX_LEVEL);
-    const int goalType = GOAL_TYPE[updateNearestGoal()];
+    goalType = std::clamp(goalType, 0, GOAL_TYPE_COUNT - 1);
     const double target = std::clamp(elevatorTarget(level, goalType),
                                      ELEVATOR_MIN_POSITION, ELEVATOR_MAX_POSITION);
     elevator.move_absolute(target, ELEVATOR_RPM);
+    return target;
+}
+
+void setElevatorLevel(int level) {
+    moveElevatorTo(level, getActiveGoalType());
 }
 
 namespace {

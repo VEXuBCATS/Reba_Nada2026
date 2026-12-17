@@ -43,9 +43,17 @@ constexpr int ELEVATOR_MAX_LEVEL = 6;
 constexpr int ELEVATOR_RPM = 200;
 
 // --- Alturas del juego (Override 2026-27, manual oficial) -------------------
-// Tipos de goal. Cada meta de GOAL_POSES usa uno:
-//   0 = centro (tall), 1 = neutral (short), 2 = alianza.
-constexpr int GOAL_TYPE[GOAL_COUNT] = {0, 1, 2, 2, 1};
+// Tipos de goal (columna de la tabla de alturas).
+constexpr int GOAL_TALL = 0;      // centro
+constexpr int GOAL_SHORT = 1;     // neutral
+constexpr int GOAL_ALLIANCE = 2;  // alianza
+constexpr int GOAL_TYPE_COUNT = 3;
+constexpr int GOAL_TYPE_AUTO = -1;  // sin forzar: usa la meta más cercana
+// Nombre corto de cada tipo para las pantallas.
+constexpr const char* GOAL_TYPE_NAMES[GOAL_TYPE_COUNT] = {"TALL", "SHORT", "ALIA"};
+// Tipo de cada meta de GOAL_POSES.
+constexpr int GOAL_TYPE[GOAL_COUNT] = {GOAL_TALL, GOAL_SHORT, GOAL_ALLIANCE, GOAL_ALLIANCE,
+                                       GOAL_SHORT};
 // Alturas de las goals: tall 8.77", short 5.77", alianza 3.25". Pin y cup miden ~6.5".
 
 // --- Calibración del elevador -------------------------------------------------
@@ -100,7 +108,16 @@ constexpr double ELEVATOR_TOLERANCE = 50;
 //  Teleoperado
 // ----------------------------------------------------------------------------
 constexpr int TELEOP_START_LEVEL = 1;          // nivel al iniciar el teleop
-constexpr int LEVEL_AFTER_INTAKE = 1;          // nivel después de recoger (L2)
+constexpr int LEVEL_AFTER_INTAKE = 1;          // nivel mínimo después de recoger (L2)
+// Al terminar de soltar (soltar R2) el nivel elegido sube uno, porque la pila
+// creció una pieza. false = el nivel se queda igual.
+constexpr bool ADVANCE_LEVEL_AFTER_RELEASE = true;
+
+// Avisos de tiempo (vibración) durante el periodo de manejo.
+// AJUSTAR DRIVER_PERIOD_MS a la duración del manual del juego.
+constexpr std::uint32_t DRIVER_PERIOD_MS = 75000;  // VEX U: 1:15
+constexpr std::uint32_t TIME_WARNING_1_MS = 30000; // quedan 30 s → "- -"
+constexpr std::uint32_t TIME_WARNING_2_MS = 15000; // quedan 15 s → "- - -"
 constexpr std::uint32_t INTAKE_SETTLE_MS = 250; // espera tras soltar L2 antes de subir
 constexpr int STICK_LEVEL_THRESHOLD = 120;     // qué tanto mover el stick para cambiar nivel
 constexpr int LOOP_DELAY_MS = 20;

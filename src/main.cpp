@@ -18,7 +18,15 @@
 //                        se queda detenido (y vibra "..") hasta soltar L1
 //    L2 (mantener)       recoger: elevador abajo, garra abierta, muñeca normal
 //    R1                  gira la garra 180° (alterna)
-//    R2 (mantener)       soltar: abre la garra y baja el elevador un poco
+//    R2 (mantener)       soltar: abre la garra y baja el elevador un poco;
+//                        al soltar R2 el nivel sube uno (la pila creció)
+//    Flecha arriba       forzar goal TALL (centro)
+//    Flecha derecha      forzar goal SHORT (neutral)
+//    Flecha abajo        forzar goal ALIANZA
+//    Flecha izquierda    automático: usa la meta más cercana (odometría)
+//
+//  Avisos: vibra "- -" cuando quedan 30 s y "- - -" cuando quedan 15 s.
+//  Lista completa de controles y especificaciones: README.md
 // ============================================================================
 
 // Pantallas (brain y control):
@@ -34,11 +42,44 @@ void warnIfAllianceUnconfirmed() {
         rumbleController("- - -");
     }
 }
+
+// Flechas: forzar tipo de goal. Vibra corto si cambió.
+void updateGoalTypeButtons() {
+    struct Mapping {
+        pros::controller_digital_e_t button;
+        int goalType;
+    };
+    constexpr Mapping MAPPINGS[] = {
+        {pros::E_CONTROLLER_DIGITAL_UP, GOAL_TALL},
+        {pros::E_CONTROLLER_DIGITAL_RIGHT, GOAL_SHORT},
+        {pros::E_CONTROLLER_DIGITAL_DOWN, GOAL_ALLIANCE},
+        {pros::E_CONTROLLER_DIGITAL_LEFT, GOAL_TYPE_AUTO},
+    };
+    for (const Mapping& mapping : MAPPINGS) {
+        if (master.get_digital_new_press(mapping.button) &&
+            setGoalTypeOverride(mapping.goalType)) {
+            rumbleController(".");
+        }
+    }
+}
+
+// Vibra cuando quedan 30 s y 15 s del periodo de manejo (una vez cada uno).
+void updateMatchTimer(std::uint32_t driverStart, bool& warned1, bool& warned2) {
+    const std::uint32_t elapsed = pros::millis() - driverStart;
+    if (!warned1 && elapsed >= DRIVER_PERIOD_MS - TIME_WARNING_1_MS) {
+        rumbleController("- -");
+        warned1 = true;
+    }
+    if (!warned2 && elapsed >= DRIVER_PERIOD_MS - TIME_WARNING_2_MS) {
+        rumbleController("- - -");
+        warned2 = true;
+    }
+}
 }  // namespace
 
 // Se ejecuta al encender el programa.
 void initialize() {
-    showSplashScreen();  // Rocky + "Calibrando... no mover"
+    showSplashScreen();  // logo de BCATS + "Calibrando... no mover"
     initControllerScreen();
     ensureCompetitionAuto();
 
@@ -72,9 +113,16 @@ void opcontrol() {
     warnIfAllianceUnconfirmed();
     bool stickHeld = false;      // para contar un solo nivel por toque del stick
     bool intaking = false;       // L2 estaba presionado en el ciclo anterior
+    bool releasing = false;      // R2 estaba presionado en el ciclo anterior
     std::uint32_t intakeReleaseTime = 0;
+    const std::uint32_t driverStart = pros::millis();
+    bool timeWarned1 = false;
+    bool timeWarned2 = false;
 
     while (true) {
+        updateMatchTimer(driverStart, timeWarned1, timeWarned2);
+        updateGoalTypeButtons();
+
         // ---- Chasis -------------------------------------------------------
         chassis.arcade(master.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_Y),
                        master.get_analog(pros::E_CONTROLLER_ANALOG_RIGHT_X));
@@ -113,7 +161,10 @@ void opcontrol() {
             setElevatorLevel(0);
             claw.extend();
             intaking = true;
-            setSelectedLevel(LEVEL_AFTER_INTAKE);
+            // Conserva el nivel de la pila (subido al soltar); solo evita el 0.
+            if (getSelectedLevel() < LEVEL_AFTER_INTAKE) {
+                setSelectedLevel(LEVEL_AFTER_INTAKE);
+            }
         } else if (!releaseHeld) {
             claw.retract();
             if (intaking) {
@@ -135,6 +186,13 @@ void opcontrol() {
                 elevator.move_relative(-ELEVATOR_RELEASE_DROP, ELEVATOR_RPM);
             }
         }
+
+        // Al soltar R2 ya quedó una pieza más en la pila: sube un nivel.
+        if (releasing && !releaseHeld && ADVANCE_LEVEL_AFTER_RELEASE &&
+            getSelectedLevel() != 0) {
+            setSelectedLevel(getSelectedLevel() + 1);
+        }
+        releasing = releaseHeld;
 
         pros::delay(LOOP_DELAY_MS);
     }

@@ -27,9 +27,21 @@ void setSelection(bool reset, bool increment);
 // ----------------------------------------------------------------------------
 //  Elevador
 // ----------------------------------------------------------------------------
+// Tipo de goal forzado por el piloto (GOAL_TALL, GOAL_SHORT, GOAL_ALLIANCE) o
+// GOAL_TYPE_AUTO para usar la meta más cercana. Devuelve true si cambió.
+bool setGoalTypeOverride(int goalType);
+int getGoalTypeOverride();
+
+// Tipo de goal que se usa ahora: el forzado o el de la meta más cercana.
+int getActiveGoalType();
+
 // Mueve el elevador al nivel indicado (0 a ELEVATOR_MAX_LEVEL), a la altura
-// que corresponde a la meta más cercana.
+// que corresponde al tipo de goal activo.
 void setElevatorLevel(int level);
+
+// Mueve el elevador al nivel para un tipo de goal específico (autónomo).
+// Devuelve la posición objetivo, para usarla con waitForElevator().
+double moveElevatorTo(int level, int goalType);
 
 // Nivel que eligió el piloto (lo que muestran las pantallas).
 int getSelectedLevel();
