@@ -1,6 +1,7 @@
 #include "constants.h"
 
 AllianceColor currentAlliance = RED;
+bool allianceConfirmed = false;
 
 const lemlib::Pose INITIAL_POSE(0, -64, 0);
 

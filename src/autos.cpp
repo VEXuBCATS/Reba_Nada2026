@@ -1,6 +1,7 @@
 #include "autos.h"
 
 #include <cmath>
+#include <cstdio>
 
 #include "constants.h"
 #include "robotConfigs.h"
@@ -15,8 +16,46 @@ ASSET(rutaPrueba2_txt);
 ASSET(path1_txt);
 ASSET(path2_txt);
 
+namespace {
+int autoIndex() {
+    return static_cast<int>(autoMode);
+}
+
+bool inCompetition() {
+    return pros::competition::is_connected();
+}
+}  // namespace
+
+const char* selectedAutoName() {
+    return AUTO_MODE_NAMES[autoIndex()];
+}
+
+bool isSelectedAutoTest() {
+    return AUTO_MODE_IS_TEST[autoIndex()];
+}
+
+void selectNextAuto() {
+    int next = autoIndex();
+    for (int tries = 0; tries < AUTO_MODE_COUNT; tries++) {
+        next = (next + 1) % AUTO_MODE_COUNT;
+        if (!inCompetition() || !AUTO_MODE_IS_TEST[next]) {
+            break;
+        }
+    }
+    autoMode = static_cast<AutoMode>(next);
+}
+
+void ensureCompetitionAuto() {
+    if (inCompetition() && isSelectedAutoTest()) {
+        selectNextAuto();
+    }
+}
+
 void runSelectedAuto() {
-#define X(name)          \
+    if (inCompetition() && isSelectedAutoTest()) {
+        return;  // nunca correr una prueba en un match
+    }
+#define X(name, isTest)  \
     case AutoMode::name: \
         name();          \
         break;
@@ -93,8 +132,8 @@ void autoTest() {
 
 // ----------------------------------------------------------------------------
 //  autoOffset: gira 5 vueltas en su lugar y calcula a qué distancia del
-//  centro de giro están los tracking wheels. El resultado sale en la última
-//  línea de la pantalla.
+//  centro de giro están los tracking wheels. El resultado sale en la barra
+//  inferior de la pantalla del brain.
 // ----------------------------------------------------------------------------
 void autoOffset() {
     constexpr double TURN_DEGREES = 1800;  // 5 vueltas
@@ -114,6 +153,8 @@ void autoOffset() {
     const double horizontalOffset = (horizontalDegrees / 360.0) * inchesPerRev / radiansTurned;
     const double verticalOffset = (verticalDegrees / 360.0) * inchesPerRev / radiansTurned;
 
-    pros::lcd::print(SCREEN_FREE_LINE, "Offset H: %.2f  V: %.2f", horizontalOffset,
-                     verticalOffset);
+    char message[64];
+    snprintf(message, sizeof(message), "Offset H: %.2f  V: %.2f", horizontalOffset,
+             verticalOffset);
+    showScreenMessage(message);
 }

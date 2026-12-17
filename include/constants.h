@@ -14,8 +14,12 @@
 // ----------------------------------------------------------------------------
 enum AllianceColor { RED, BLUE };
 
-// Alianza actual; se cambia con el botón izquierdo de la pantalla del brain.
+// Alianza actual; se elige tocando ROJO / AZUL en la pantalla del brain.
 extern AllianceColor currentAlliance;
+
+// true cuando alguien ya tocó la alianza en la pantalla. Mientras sea false,
+// el brain y el control muestran un aviso para no jugar con el color equivocado.
+extern bool allianceConfirmed;
 
 // ----------------------------------------------------------------------------
 //  Campo
@@ -79,9 +83,10 @@ constexpr float DRIVE_DEADBAND = 3;
 constexpr float DRIVE_MIN_OUTPUT = 10;
 constexpr float DRIVE_CURVE = 1.019;
 
-// Avisos de temperatura en la pantalla (°C). Los motores V5 bajan su
+// Colores de temperatura en pantallas (°C). Los motores V5 bajan su
 // potencia a partir de ~55 °C.
-constexpr double MOTOR_TEMP_WARNING_C = 50;
+constexpr double MOTOR_TEMP_WARNING_C = 45;  // amarillo
+constexpr double MOTOR_TEMP_HOT_C = 55;      // rojo + aviso en el control
 
 // ----------------------------------------------------------------------------
 //  Toggle + sensor de color

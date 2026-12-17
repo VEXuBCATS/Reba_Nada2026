@@ -1,14 +1,26 @@
 #ifndef _SCREEN_H_
 #define _SCREEN_H_
 
-// Pantalla del brain (LLEMU).
-//   Botón izquierdo: cambia la alianza (RED / BLUE).
-//   Botón derecho:   cambia el autónomo.
-// Líneas 0-6 se actualizan solas; la línea 7 queda libre para pruebas.
-constexpr int SCREEN_FREE_LINE = 7;
+// ============================================================================
+//  Pantalla táctil del brain (LVGL).
+//
+//  ┌ ALIANZA ─────────┐ ┌ AUTONOMO ───────────────────┐
+//  │ [ ROJO ][ AZUL ] │ │ auto1                 PRUEBA │  ← toca para cambiar
+//  └──────────────────┘ └─────────────────────────────┘
+//  ┌ ELEVADOR ────────┐ ┌ TEMPERATURA ────────────────┐
+//  │ 3 /6    Meta 0   │ │ ● Elevador            38 C  │
+//  │         2600     │ │ ● Chasis              41 C  │
+//  └──────────────────┘ └─────────────────────────────┘
+//  ┌ X -23.5  Y -64.0  H 180.0               BAT 87% ┐
+//  └─────────────────────────────────────────────────┘
+// ============================================================================
 
-// Inicializa la pantalla, registra los botones y arranca la tarea que la
-// actualiza. Llamar una sola vez desde initialize().
+// Dibuja la pantalla y arranca la tarea que la actualiza. Llamar una sola vez
+// desde initialize().
 void initScreen();
+
+// Muestra un mensaje en la barra inferior en lugar de la posición (para
+// pruebas y calibración). Se queda hasta reiniciar el programa.
+void showScreenMessage(const char* text);
 
 #endif // _SCREEN_H_

@@ -73,6 +73,21 @@ void setElevatorLevel(int level) {
     elevator.move_absolute(target, ELEVATOR_RPM);
 }
 
+namespace {
+int selectedLevel = 0;
+}  // namespace
+
+int getSelectedLevel() {
+    return selectedLevel;
+}
+
+bool setSelectedLevel(int level) {
+    const int clamped = std::clamp(level, 0, ELEVATOR_MAX_LEVEL);
+    const bool changed = clamped != selectedLevel;
+    selectedLevel = clamped;
+    return changed;
+}
+
 void waitForElevator(double target, std::uint32_t timeoutMs) {
     const std::uint32_t start = pros::millis();
     while (std::fabs(elevator.get_position() - target) > ELEVATOR_TOLERANCE &&

@@ -31,6 +31,13 @@ void setSelection(bool reset, bool increment);
 // que corresponde a la meta más cercana.
 void setElevatorLevel(int level);
 
+// Nivel que eligió el piloto (lo que muestran las pantallas).
+int getSelectedLevel();
+
+// Cambia el nivel elegido (se limita a 0..ELEVATOR_MAX_LEVEL). Devuelve false
+// si ya estaba en el tope y no cambió.
+bool setSelectedLevel(int level);
+
 // Espera a que el elevador llegue a target (± ELEVATOR_TOLERANCE) o a que
 // pase timeoutMs. Para el autónomo, en vez de delays fijos.
 void waitForElevator(double target, std::uint32_t timeoutMs);

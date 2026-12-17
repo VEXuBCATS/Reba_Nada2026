@@ -1,9 +1,8 @@
 #include "main.h"
 
-#include <algorithm>
-
 #include "autos.h"
 #include "constants.h"
+#include "controllerScreen.h"
 #include "robotConfigs.h"
 #include "screen.h"
 #include "subsystems.h"
@@ -21,9 +20,26 @@
 //    R2 (mantener)       soltar: abre la garra y baja el elevador un poco
 // ============================================================================
 
+// Pantallas (brain y control):
+//   Brain: tocar ROJO / AZUL para elegir y confirmar la alianza; tocar la
+//          tarjeta del autónomo para cambiarlo.
+//   Control: nivel del elevador, alianza/autónomo y batería/temperatura.
+//   Vibración: corta al cambiar de nivel, larga si ya está en el tope,
+//              y "- - -" si nadie confirmó la alianza.
+
+namespace {
+void warnIfAllianceUnconfirmed() {
+    if (!allianceConfirmed) {
+        rumbleController("- - -");
+    }
+}
+}  // namespace
+
 // Se ejecuta al encender el programa.
 void initialize() {
     initScreen();
+    initControllerScreen();
+    ensureCompetitionAuto();
 
     chassis.calibrate();
     chassis.setPose(INITIAL_POSE.x, INITIAL_POSE.y, INITIAL_POSE.theta);
@@ -37,14 +53,19 @@ void initialize() {
 
 void disabled() {}
 
-void competition_initialize() {}
+// Antes del match, conectado al control de campo.
+void competition_initialize() {
+    ensureCompetitionAuto();
+    warnIfAllianceUnconfirmed();
+}
 
 void autonomous() {
     runSelectedAuto();
 }
 
 void opcontrol() {
-    int level = TELEOP_START_LEVEL;
+    setSelectedLevel(TELEOP_START_LEVEL);
+    warnIfAllianceUnconfirmed();
     bool stickHeld = false;      // para contar un solo nivel por toque del stick
     bool intaking = false;       // L2 estaba presionado en el ciclo anterior
     std::uint32_t intakeReleaseTime = 0;
@@ -67,7 +88,8 @@ void opcontrol() {
         if (stickY >= STICK_LEVEL_THRESHOLD || stickY <= -STICK_LEVEL_THRESHOLD) {
             if (!stickHeld) {
                 const int step = (stickY > 0) ? 1 : -1;
-                level = std::clamp(level + step, 0, ELEVATOR_MAX_LEVEL);
+                const bool changed = setSelectedLevel(getSelectedLevel() + step);
+                rumbleController(changed ? "." : "-");  // larga = ya está en el tope
                 stickHeld = true;
             }
         } else {
@@ -83,7 +105,7 @@ void opcontrol() {
             setElevatorLevel(0);
             claw.extend();
             intaking = true;
-            level = LEVEL_AFTER_INTAKE;
+            setSelectedLevel(LEVEL_AFTER_INTAKE);
         } else if (!releaseHeld) {
             claw.retract();
             if (intaking) {
@@ -96,12 +118,12 @@ void opcontrol() {
         // recoge, se suelta, o justo después de recoger.
         const bool settled = pros::millis() - intakeReleaseTime >= INTAKE_SETTLE_MS;
         if (!intakeHeld && !releaseHeld && settled) {
-            setElevatorLevel(level);
+            setElevatorLevel(getSelectedLevel());
         }
 
         if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_R2)) {
             claw.extend();
-            if (level != 0) {
+            if (getSelectedLevel() != 0) {
                 elevator.move_relative(-ELEVATOR_RELEASE_DROP, ELEVATOR_RPM);
             }
         }
