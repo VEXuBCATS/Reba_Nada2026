@@ -62,16 +62,6 @@ constexpr double ELEVATOR_RELEASE_DROP = 300;
 
 // Tolerancia para considerar que el elevador ya llegó a su altura (autónomo).
 constexpr double ELEVATOR_TOLERANCE = 50;
-
-// Homing: al encender, el elevador baja despacio hasta topar y ahí pone su cero.
-constexpr int HOMING_RPM = 50;                    // velocidad de bajada
-constexpr int HOMING_CURRENT_LIMIT_MA = 1200;     // fuerza reducida para no forzar al topar
-constexpr int NORMAL_CURRENT_LIMIT_MA = 2500;     // límite normal de un motor V5
-constexpr double HOMING_STALL_RPM = 5;            // menos de esto = ya topó
-constexpr std::uint32_t HOMING_STALL_MS = 150;    // ...durante este tiempo
-constexpr std::uint32_t HOMING_SPINUP_MS = 200;   // tiempo para arrancar antes de medir
-constexpr std::uint32_t HOMING_TIMEOUT_MS = 3000; // si no topa en este tiempo, se rinde
-
 // ----------------------------------------------------------------------------
 //  Teleoperado
 // ----------------------------------------------------------------------------

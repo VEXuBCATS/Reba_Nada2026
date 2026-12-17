@@ -31,11 +31,6 @@ void setSelection(bool reset, bool increment);
 // que corresponde a la meta más cercana.
 void setElevatorLevel(int level);
 
-// Baja el elevador despacio hasta el tope inferior y pone ahí el cero de los
-// dos motores. Devuelve false si no detectó el tope (usa la posición actual
-// como cero, como antes). Bloquea hasta ~3 s; se llama en initialize().
-bool homeElevator();
-
 // Espera a que el elevador llegue a target (± ELEVATOR_TOLERANCE) o a que
 // pase timeoutMs. Para el autónomo, en vez de delays fijos.
 void waitForElevator(double target, std::uint32_t timeoutMs);
