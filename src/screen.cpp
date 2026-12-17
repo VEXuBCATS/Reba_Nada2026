@@ -1,6 +1,7 @@
 #include "screen.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <cstring>
 
@@ -128,14 +129,83 @@ void onAutoPressed(lv_event_t*) {
 }
 
 // ----------------------------------------------------------------------------
+//  Rocky (dibujo original: caparazón de roca de 5 lados y 5 patas, visto
+//  desde arriba)
+// ----------------------------------------------------------------------------
+constexpr std::uint32_t COLOR_STONE = 0xA39580;
+constexpr std::uint32_t COLOR_STONE_DARK = 0x6B6052;
+constexpr std::uint32_t COLOR_STONE_SHADOW = 0x4A4239;
+
+constexpr int ROCKY_LEGS = 5;
+lv_point_precise_t rockyShell[ROCKY_LEGS + 1];
+lv_point_precise_t rockyPlate[ROCKY_LEGS + 1];
+lv_point_precise_t rockyLegs[ROCKY_LEGS][3];
+
+lv_point_precise_t polar(int cx, int cy, double radius, double degrees) {
+    const double radians = degrees * M_PI / 180.0;
+    return {static_cast<lv_value_precise_t>(std::lround(cx + radius * std::cos(radians))),
+            static_cast<lv_value_precise_t>(std::lround(cy + radius * std::sin(radians)))};
+}
+
+lv_obj_t* makeLine(lv_obj_t* parent, const lv_point_precise_t* points, int count,
+                   std::uint32_t lineColor, int width) {
+    lv_obj_t* line = lv_line_create(parent);
+    lv_line_set_points(line, points, count);
+    lv_obj_set_style_line_width(line, width, 0);
+    lv_obj_set_style_line_color(line, color(lineColor), 0);
+    lv_obj_set_style_line_rounded(line, true, 0);
+    lv_obj_set_pos(line, 0, 0);
+    return line;
+}
+
+// Dibuja a Rocky centrado en (cx, cy) dentro de parent (~170 x 170 px).
+void drawRocky(lv_obj_t* parent, int cx, int cy) {
+    for (int leg = 0; leg < ROCKY_LEGS; leg++) {
+        const double angle = -90 + leg * 72;
+        rockyLegs[leg][0] = polar(cx, cy, 30, angle);        // hombro
+        rockyLegs[leg][1] = polar(cx, cy, 58, angle + 14);   // rodilla
+        rockyLegs[leg][2] = polar(cx, cy, 76, angle + 32);   // pie
+        makeLine(parent, rockyLegs[leg], 3, COLOR_STONE_DARK, 9);
+    }
+
+    // Cuerpo sólido + borde del caparazón
+    makeBox(parent, cx - 28, cy - 28, 56, 56, COLOR_STONE, 28);
+    for (int i = 0; i <= ROCKY_LEGS; i++) {
+        rockyShell[i] = polar(cx, cy, 34, -90 + (i % ROCKY_LEGS) * 72);
+        rockyPlate[i] = polar(cx, cy, 15, -54 + (i % ROCKY_LEGS) * 72);
+    }
+    makeLine(parent, rockyShell, ROCKY_LEGS + 1, COLOR_STONE, 8);
+    makeLine(parent, rockyPlate, ROCKY_LEGS + 1, COLOR_STONE_SHADOW, 4);
+}
+
+// ----------------------------------------------------------------------------
 //  Construcción de la pantalla
 // ----------------------------------------------------------------------------
-void buildScreen() {
+void clearScreen() {
     lv_obj_t* screen = lv_screen_active();
     lv_obj_clean(screen);
     lv_obj_set_style_bg_color(screen, color(COLOR_BG), 0);
     lv_obj_set_style_bg_opa(screen, LV_OPA_COVER, 0);
     lv_obj_remove_flag(screen, LV_OBJ_FLAG_SCROLLABLE);
+}
+
+void buildSplash() {
+    clearScreen();
+    lv_obj_t* screen = lv_screen_active();
+
+    lv_obj_t* art = makeBox(screen, 24, 35, 170, 170, COLOR_BG, 0);
+    drawRocky(art, 85, 85);
+
+    makeLabel(screen, &lv_font_montserrat_48, COLOR_TEXT, LV_ALIGN_TOP_LEFT, 214, 50, "ROCKY");
+    makeLabel(screen, &lv_font_montserrat_16, COLOR_MUTED, LV_ALIGN_TOP_LEFT, 217, 106,
+              "BCATS  -  robot 1");
+    makeLabel(screen, &lv_font_montserrat_16, COLOR_STONE, LV_ALIGN_TOP_LEFT, 217, 130,
+              "Amaze, amaze, amaze!");
+    makeLabel(screen, &lv_font_montserrat_16, COLOR_YELLOW, LV_ALIGN_TOP_LEFT, 217, 172,
+              "Calibrando... no mover");
+}
+void buildScreen() {
+    clearScreen();
 
     // Alianza
     allianceCard = makeCard(8, 8, 176, 64);
@@ -284,6 +354,10 @@ void screenLoop() {
 }
 
 }  // namespace
+
+void showSplashScreen() {
+    buildSplash();
+}
 
 void initScreen() {
     buildScreen();

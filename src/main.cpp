@@ -37,12 +37,13 @@ void warnIfAllianceUnconfirmed() {
 
 // Se ejecuta al encender el programa.
 void initialize() {
-    initScreen();
+    showSplashScreen();  // Rocky + "Calibrando... no mover"
     initControllerScreen();
     ensureCompetitionAuto();
 
     chassis.calibrate();
     chassis.setPose(INITIAL_POSE.x, INITIAL_POSE.y, INITIAL_POSE.theta);
+    initScreen();  // tablero
 
     // El elevador toma como cero la posición en la que esté al encender:
     // bajarlo completamente antes de encender el robot.

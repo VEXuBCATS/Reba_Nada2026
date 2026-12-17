@@ -15,8 +15,12 @@
 //  └─────────────────────────────────────────────────┘
 // ============================================================================
 
-// Dibuja la pantalla y arranca la tarea que la actualiza. Llamar una sola vez
-// desde initialize().
+// Pantalla de inicio con Rocky y "Calibrando... no mover". Se muestra al
+// principio de initialize(), mientras calibra el IMU.
+void showSplashScreen();
+
+// Dibuja el tablero y arranca la tarea que lo actualiza. Llamar una sola vez
+// desde initialize(), después de calibrar.
 void initScreen();
 
 // Muestra un mensaje en la barra inferior en lugar de la posición (para
