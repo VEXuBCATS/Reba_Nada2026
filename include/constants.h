@@ -60,6 +60,18 @@ constexpr double ELEVATOR_MAX_POSITION = 5950;
 // Cuánto baja el elevador al presionar R2 para soltar la pieza.
 constexpr double ELEVATOR_RELEASE_DROP = 300;
 
+// Tolerancia para considerar que el elevador ya llegó a su altura (autónomo).
+constexpr double ELEVATOR_TOLERANCE = 50;
+
+// Homing: al encender, el elevador baja despacio hasta topar y ahí pone su cero.
+constexpr int HOMING_RPM = 50;                    // velocidad de bajada
+constexpr int HOMING_CURRENT_LIMIT_MA = 1200;     // fuerza reducida para no forzar al topar
+constexpr int NORMAL_CURRENT_LIMIT_MA = 2500;     // límite normal de un motor V5
+constexpr double HOMING_STALL_RPM = 5;            // menos de esto = ya topó
+constexpr std::uint32_t HOMING_STALL_MS = 150;    // ...durante este tiempo
+constexpr std::uint32_t HOMING_SPINUP_MS = 200;   // tiempo para arrancar antes de medir
+constexpr std::uint32_t HOMING_TIMEOUT_MS = 3000; // si no topa en este tiempo, se rinde
+
 // ----------------------------------------------------------------------------
 //  Teleoperado
 // ----------------------------------------------------------------------------
@@ -68,6 +80,18 @@ constexpr int LEVEL_AFTER_INTAKE = 1;          // nivel después de recoger (L2)
 constexpr std::uint32_t INTAKE_SETTLE_MS = 250; // espera tras soltar L2 antes de subir
 constexpr int STICK_LEVEL_THRESHOLD = 120;     // qué tanto mover el stick para cambiar nivel
 constexpr int LOOP_DELAY_MS = 20;
+
+// Curva de manejo de los sticks (LemLib ExpoDriveCurve).
+//   deadband: zona muerta del stick (0-127)
+//   min output: potencia mínima al salir de la zona muerta
+//   curve: 1 = lineal; más alto = más fino en movimientos pequeños
+constexpr float DRIVE_DEADBAND = 3;
+constexpr float DRIVE_MIN_OUTPUT = 10;
+constexpr float DRIVE_CURVE = 1.019;
+
+// Avisos de temperatura en la pantalla (°C). Los motores V5 bajan su
+// potencia a partir de ~55 °C.
+constexpr double MOTOR_TEMP_WARNING_C = 50;
 
 // ----------------------------------------------------------------------------
 //  Toggle + sensor de color

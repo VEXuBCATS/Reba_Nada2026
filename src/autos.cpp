@@ -5,6 +5,7 @@
 #include "constants.h"
 #include "robotConfigs.h"
 #include "screen.h"
+#include "subsystems.h"
 
 AutoMode autoMode = AutoMode::auto1;
 
@@ -38,18 +39,22 @@ void auto1() {
 //  auto2: path1, sube el elevador, deja en el centro, path2 y regresa.
 // ----------------------------------------------------------------------------
 void auto2() {
+    // PENDIENTE: estas alturas son de antes de recalibrar los niveles.
+    // Ajustar cuando se pruebe en la meta central.
+    constexpr double SCORE_HEIGHT = 5000;  // entre nivel 4 (4600) y 5 (5600) del centro
+    constexpr double LOWER_HEIGHT = 500;
+
     chassis.setPose(INITIAL_POSE.x, INITIAL_POSE.y, INITIAL_POSE.theta);
     chassis.follow(path1_txt, 18, 4000);
     chassis.turnToHeading(180, 750);
 
-    // NOTA: 5000 / 500 son de antes de recalibrar los niveles del elevador.
-    elevator.move_absolute(5000, ELEVATOR_RPM);
-    pros::delay(1500);
+    elevator.move_absolute(SCORE_HEIGHT, ELEVATOR_RPM);
+    waitForElevator(SCORE_HEIGHT, 1500);
     chassis.moveToPoint(0, 0, 1000, {.maxSpeed = 80}, false);
 
     chassis.moveToPoint(0, 24, 1000, {.forwards = false, .maxSpeed = 80}, true);
-    elevator.move_absolute(500, ELEVATOR_RPM);
-    pros::delay(1500);
+    elevator.move_absolute(LOWER_HEIGHT, ELEVATOR_RPM);
+    waitForElevator(LOWER_HEIGHT, 1500);
 
     chassis.turnToHeading(135, 750);
     chassis.follow(path2_txt, 18, 4000);
@@ -67,11 +72,11 @@ void autoTest() {
 
     chassis.moveToPoint(0, 32, 1250, {.maxSpeed = 80}, true);
     elevator.move_absolute(2300, ELEVATOR_RPM);
-    pros::delay(2000);
+    waitForElevator(2300, 2000);
 
     chassis.moveToPoint(0, 15, 1250, {.forwards = false, .maxSpeed = 80}, true);
     elevator.move_absolute(200, ELEVATOR_RPM);
-    pros::delay(1000);
+    waitForElevator(200, 1000);
 
     chassis.turnToHeading(40, 750, {.maxSpeed = 80});
     chassis.moveToPoint(11.5, 22.5, 1250, {.maxSpeed = 80}, false);

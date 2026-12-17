@@ -1,5 +1,7 @@
 #include "robotConfigs.h"
 
+#include "constants.h"
+
 // ============================================================================
 //  Hardware de Rocky.
 //  Puertos negativos = motor/sensor invertido.
@@ -74,4 +76,9 @@ lemlib::ControllerSettings angularController(2.75,  // kP
                                              3      // slew
 );
 
-lemlib::Chassis chassis(drivetrain, lateralController, angularController, odomSensors);
+// Curvas de los sticks para el piloto (avanzar y girar).
+lemlib::ExpoDriveCurve throttleCurve(DRIVE_DEADBAND, DRIVE_MIN_OUTPUT, DRIVE_CURVE);
+lemlib::ExpoDriveCurve steerCurve(DRIVE_DEADBAND, DRIVE_MIN_OUTPUT, DRIVE_CURVE);
+
+lemlib::Chassis chassis(drivetrain, lateralController, angularController, odomSensors,
+                        &throttleCurve, &steerCurve);

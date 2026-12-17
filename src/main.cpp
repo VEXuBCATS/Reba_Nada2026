@@ -28,10 +28,13 @@ void initialize() {
     chassis.calibrate();
     chassis.setPose(INITIAL_POSE.x, INITIAL_POSE.y, INITIAL_POSE.theta);
 
-    // El elevador toma como cero la posición en la que esté al encender:
-    // debe estar completamente abajo.
+    // El elevador busca su tope inferior y pone ahí el cero, para que las
+    // alturas sean correctas aunque se encienda con el elevador un poco arriba.
     elevator.set_brake_mode_all(pros::E_MOTOR_BRAKE_HOLD);
-    elevator.tare_position_all();
+    if (!homeElevator()) {
+        pros::lcd::print(SCREEN_FREE_LINE, "! Homing elevador fallo");
+        master.rumble("---");
+    }
     setElevatorLevel(0);
 }
 
