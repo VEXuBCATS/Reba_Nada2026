@@ -62,18 +62,7 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-void autoTest(void);
-void auto1(void);
-void auto2(void);
 void autonomous(void);
-void autoOffset(void);
-void goToGoal(void);
-void setLevelElevator(int level);
-bool isToggleRED();
-void turnWrist(void* param);
-bool isToggleBLUE();
-bool isToggleYELLOW();
-void setSelection(bool reset, bool increment);
 void initialize(void);
 void disabled(void);
 void competition_initialize(void);
