@@ -1,7 +1,7 @@
 {
   "py/object": "pros.conductor.project.Project",
   "py/state": {
-    "project_name": "Reba2.0",
+    "project_name": "Rocky",
     "target": "v5",
     "templates": {
       "LemLib": {
@@ -636,7 +636,7 @@
     },
     "upload_options": {
       "after": "screen",
-      "description": "",
+      "description": "BCATS - robot 1",
       "icon": "alien",
       "slot": 1
     },

@@ -1,30 +1,30 @@
-#ifndef _PROS_ROBOT_CONFIGS_H_
-#define _PROS_ROBOT_CONFIGS_H_
-#include "main.h"
-#include "lemlib/api.hpp"
-#include "pros/optical.hpp"
+#ifndef _ROBOT_CONFIGS_H_
+#define _ROBOT_CONFIGS_H_
 
-extern pros::MotorGroup left_motor_group;
-extern pros::MotorGroup right_motor_group;
-extern pros::Rotation horizontal_encoder;
-extern pros::Rotation vertical_encoder;
-extern lemlib::Chassis chassis;
+#include "api.h"
+#include "lemlib/api.hpp"
+
+// Hardware de Rocky. Los objetos se definen en robotConfigs.cpp.
 
 extern pros::Controller master;
 
-extern pros::Optical sensor;
+// Neumática
+extern pros::adi::Pneumatics claw;   // garra: abre / cierra
+extern pros::adi::Pneumatics wrist;  // giro de 180° de la garra
 
-extern pros::adi::Pneumatics piston;
-
-extern pros::adi::Pneumatics wrist;
-
+// Motores
+extern pros::MotorGroup leftMotors;
+extern pros::MotorGroup rightMotors;
 extern pros::MotorGroup elevator;
-
 extern pros::Motor toggle;
 
+// Sensores
+extern pros::Imu imu;
+extern pros::Optical colorSensor;
+extern pros::Rotation horizontalEncoder;
+extern pros::Rotation verticalEncoder;
 
-extern pros::AIVision vision;
+// Chasis (LemLib)
+extern lemlib::Chassis chassis;
 
-extern std::vector<lemlib::Pose> PedestalPoses;
-
-#endif
+#endif // _ROBOT_CONFIGS_H_
