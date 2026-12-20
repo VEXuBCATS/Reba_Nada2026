@@ -169,6 +169,21 @@ que hizo Pablo C. en `src/command/`:
 | `src/controllerScreen.cpp` | Pantalla y vibraciones del control |
 | `static/` | Rutas de pure pursuit |
 
+### Recetas rápidas
+
+- **Cambiar qué hace un botón:** `configureBindings()` en `src/RobotContainer.cpp`.
+  `onTrue` = al presionar, `whileTrue` = mientras se mantiene (se cancela al
+  soltar), `onFalse` = al soltar.
+- **Acción nueva de un mecanismo:** crear una clase que herede de `cmd::Command`
+  en `src/commands/`, declarar los subsistemas que usa con `addRequirements()`
+  y conectarla a un botón. Si es de una sola línea, basta con
+  `cmd::instant([...] { ... }, {&subsistema})`.
+- **Paso nuevo de autónomo:** usar los atajos de `auton::` (`moveTo`, `turnTo`,
+  `swingTo`, `followPath`, `elevatorTo`, `setPose`) dentro de `cmd::sequence`;
+  para hacer dos cosas a la vez, `cmd::parallel`.
+- **Cuánto tardó el autónomo:** `pros terminal` imprime
+  `[auto] auto2: terminó en 12345 ms`.
+
 Comentarios en español, nombres en inglés.
 
 ## Compilar y subir

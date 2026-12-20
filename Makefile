@@ -12,7 +12,9 @@ BINDIR=$(ROOT)/bin
 SRCDIR=$(ROOT)/src
 INCDIR=$(ROOT)/include
 
-WARNFLAGS+=
+# -Wall -Wextra: avisa de errores comunes (variables sin usar, comparaciones
+# raras...). missing-field-initializers se apaga porque LemLib lo dispara.
+WARNFLAGS+=-Wall -Wextra -Wno-missing-field-initializers
 EXTRA_CFLAGS=
 EXTRA_CXXFLAGS=
 

@@ -1,5 +1,8 @@
 #include "main.h"
 
+#include <cstdint>
+#include <cstdio>
+
 #include "RobotContainer.hpp"
 #include "autos.h"
 #include "command/CommandScheduler.hpp"
@@ -52,13 +55,21 @@ void autonomous() {
 
     auto& scheduler = cmd::CommandScheduler::getInstance();
     const cmd::CommandPtr autoCommand = robot().getAutonomousCommand();
-    if (autoCommand == nullptr) return;
+    if (autoCommand == nullptr) {
+        std::printf("[auto] %s no corre en competencia (es de prueba)\n", selectedAutoName());
+        return;
+    }
 
+    const std::uint32_t start = pros::millis();
+    std::printf("[auto] %s: inicio\n", selectedAutoName());
     scheduler.schedule(autoCommand);
     while (scheduler.isScheduled(autoCommand)) {
         scheduler.run();
         pros::delay(LOOP_DELAY_MS);
     }
+    // Se ve con `pros terminal`: sirve para saber cuánto margen queda.
+    std::printf("[auto] %s: terminó en %lu ms\n", selectedAutoName(),
+                static_cast<unsigned long>(pros::millis() - start));
 }
 
 void opcontrol() {

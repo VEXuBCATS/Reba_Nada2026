@@ -2,7 +2,6 @@
 
 #include <cmath>
 #include <cstdio>
-#include <memory>
 
 #include "RobotContainer.hpp"
 #include "command/Commands.hpp"
@@ -11,10 +10,12 @@
 #include "robotConfigs.h"
 #include "screen.h"
 
+using namespace auton;
+
 AutoMode autoMode = AutoMode::auto1;
 
 // Rutas de pure pursuit (archivos en static/, "." se vuelve "_").
-ASSET(rutaPrueba1_txt);
+// Declarar solo las que se usan: una ruta declarada sin usar da warning.
 ASSET(rutaPrueba2_txt);
 ASSET(path1_txt);
 ASSET(path2_txt);
@@ -27,9 +28,6 @@ int autoIndex() {
 bool inCompetition() {
     return pros::competition::is_connected();
 }
-
-// Atajos para que los autónomos se lean como una lista de pasos.
-using std::make_shared;
 }  // namespace
 
 const char* selectedAutoName() {
@@ -74,14 +72,14 @@ cmd::CommandPtr buildSelectedAuto(RobotContainer& robot) {
 // ----------------------------------------------------------------------------
 cmd::CommandPtr auto1(RobotContainer& robot) {
     DrivetrainSubsystem& drive = robot.drivetrain();
+    const lemlib::Pose start = INITIAL_POSE;
+
     return cmd::sequence({
-        cmd::instant([&drive] { drive.setPose(INITIAL_POSE.x, INITIAL_POSE.y, INITIAL_POSE.theta); },
-                     {&drive}),
-        make_shared<FollowPathCommand>(drive, rutaPrueba2_txt, 18, 6500),
-        make_shared<MoveToPointCommand>(drive, INITIAL_POSE.x, INITIAL_POSE.y, 2000),
-        make_shared<TurnToHeadingCommand>(drive, 0, 1000),
-        make_shared<MoveToPointCommand>(drive, INITIAL_POSE.x, INITIAL_POSE.y, 2000,
-                                        lemlib::MoveToPointParams{.forwards = false}),
+        setPose(drive, start.x, start.y, start.theta),
+        followPath(drive, rutaPrueba2_txt, 6500),
+        moveTo(drive, start.x, start.y, 2000),
+        turnTo(drive, 0, 1000),
+        moveTo(drive, start.x, start.y, 2000, {.forwards = false}),
     });
 }
 
@@ -96,30 +94,29 @@ cmd::CommandPtr auto2(RobotContainer& robot) {
 
     DrivetrainSubsystem& drive = robot.drivetrain();
     ElevatorSubsystem& elevator = robot.elevator();
-    return cmd::sequence({
-        cmd::instant([&drive] { drive.setPose(INITIAL_POSE.x, INITIAL_POSE.y, INITIAL_POSE.theta); },
-                     {&drive}),
-        make_shared<FollowPathCommand>(drive, path1_txt, 18, 4000),
-        make_shared<TurnToHeadingCommand>(drive, 180, 750),
+    const lemlib::Pose start = INITIAL_POSE;
 
-        make_shared<ElevatorToLevelCommand>(elevator, SCORE_LEVEL, GOAL_TALL, 1500),
-        make_shared<MoveToPointCommand>(drive, 0, 0, 1000,
-                                        lemlib::MoveToPointParams{.maxSpeed = 80}),
+    return cmd::sequence({
+        setPose(drive, start.x, start.y, start.theta),
+        followPath(drive, path1_txt, 4000),
+        turnTo(drive, 180, 750),
+
+        // Sube el elevador y se acerca a la meta central.
+        elevatorTo(elevator, SCORE_LEVEL, GOAL_TALL, 1500),
+        moveTo(drive, 0, 0, 1000, {.maxSpeed = 80}),
 
         // Se aleja mientras baja el elevador.
         cmd::parallel({
-            make_shared<MoveToPointCommand>(
-                drive, 0, 24, 1000, lemlib::MoveToPointParams{.forwards = false, .maxSpeed = 80}),
-            make_shared<ElevatorToLevelCommand>(elevator, 0, GOAL_TALL, 1500),
+            moveTo(drive, 0, 24, 1000, {.forwards = false, .maxSpeed = 80}),
+            elevatorTo(elevator, 0, GOAL_TALL, 1500),
         }),
 
-        make_shared<TurnToHeadingCommand>(drive, 135, 750),
-        make_shared<FollowPathCommand>(drive, path2_txt, 18, 4000),
+        turnTo(drive, 135, 750),
+        followPath(drive, path2_txt, 4000),
 
-        make_shared<TurnToHeadingCommand>(drive, 0, 750),
-        make_shared<MoveToPointCommand>(
-            drive, INITIAL_POSE.x, INITIAL_POSE.y, 3000,
-            lemlib::MoveToPointParams{.forwards = false, .maxSpeed = 80}),
+        // Regresa a la posición inicial.
+        turnTo(drive, 0, 750),
+        moveTo(drive, start.x, start.y, 3000, {.forwards = false, .maxSpeed = 80}),
     });
 }
 
@@ -134,30 +131,29 @@ cmd::CommandPtr autoTest(RobotContainer& robot) {
     const lemlib::TurnToHeadingParams turn{.maxSpeed = 80};
 
     return cmd::sequence({
-        cmd::instant([&drive] { drive.setPose(0, 0, 0); }, {&drive}),
+        setPose(drive, 0, 0, 0),
 
         // Antes 2300° fijo; el nivel 2 de short (2198°) es el más parecido.
         cmd::parallel({
-            make_shared<MoveToPointCommand>(drive, 0, 32, 1250, forward),
-            make_shared<ElevatorToLevelCommand>(elevator, 2, GOAL_SHORT, 2000),
+            moveTo(drive, 0, 32, 1250, forward),
+            elevatorTo(elevator, 2, GOAL_SHORT, 2000),
         }),
         cmd::parallel({
-            make_shared<MoveToPointCommand>(drive, 0, 15, 1250, backward),
-            make_shared<ElevatorToLevelCommand>(elevator, 0, GOAL_SHORT, 1000),
+            moveTo(drive, 0, 15, 1250, backward),
+            elevatorTo(elevator, 0, GOAL_SHORT, 1000),
         }),
 
-        make_shared<TurnToHeadingCommand>(drive, 40, 750, turn),
-        make_shared<MoveToPointCommand>(drive, 11.5, 22.5, 1250, forward),
-        make_shared<SwingToHeadingCommand>(drive, 0, lemlib::DriveSide::LEFT, 750,
-                                           lemlib::SwingToHeadingParams{.maxSpeed = 80}),
-        make_shared<MoveToPointCommand>(drive, 11.5, 56.5, 1250, forward),
-        make_shared<TurnToHeadingCommand>(drive, -90, 750, turn),
-        make_shared<MoveToPointCommand>(drive, -19, 56.5, 1250, forward),
-        make_shared<TurnToHeadingCommand>(drive, -180, 750, turn),
-        make_shared<MoveToPointCommand>(drive, -19, 25, 1250, forward),
-        make_shared<MoveToPointCommand>(drive, 0, 0, 1250, forward),
-        make_shared<TurnToHeadingCommand>(drive, 0, 750, turn),
-        make_shared<MoveToPointCommand>(drive, 0, 0, 1250, backward),
+        turnTo(drive, 40, 750, turn),
+        moveTo(drive, 11.5, 22.5, 1250, forward),
+        swingTo(drive, 0, lemlib::DriveSide::LEFT, 750, {.maxSpeed = 80}),
+        moveTo(drive, 11.5, 56.5, 1250, forward),
+        turnTo(drive, -90, 750, turn),
+        moveTo(drive, -19, 56.5, 1250, forward),
+        turnTo(drive, -180, 750, turn),
+        moveTo(drive, -19, 25, 1250, forward),
+        moveTo(drive, 0, 0, 1250, forward),
+        turnTo(drive, 0, 750, turn),
+        moveTo(drive, 0, 0, 1250, backward),
     });
 }
 
@@ -178,8 +174,7 @@ cmd::CommandPtr autoOffset(RobotContainer& robot) {
                 drive.setPose(0, 0, 0);
             },
             {&drive}),
-        make_shared<TurnToHeadingCommand>(drive, TURN_DEGREES, 4000,
-                                          lemlib::TurnToHeadingParams{.maxSpeed = 80}),
+        turnTo(drive, TURN_DEGREES, 4000, {.maxSpeed = 80}),
         cmd::instant([] {
             // Rotation::get_position() regresa centigrados.
             const double horizontalDegrees = horizontalEncoder.get_position() / 100.0;

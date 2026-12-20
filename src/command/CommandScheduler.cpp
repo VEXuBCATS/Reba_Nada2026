@@ -93,7 +93,7 @@ CommandPtr CommandScheduler::requiring(Subsystem* subsystem) const {
     return nullptr;
 }
 
-void CommandScheduler::addTriggerPoll(std::function<void()> pollFn) {
+void CommandScheduler::addTriggerPoll(std::function<void(bool)> pollFn) {
     if (pollFn) {
         triggerPolls_.push_back(std::move(pollFn));
     }
@@ -119,11 +119,10 @@ void CommandScheduler::run() {
         }
     }
 
-    // 2. Poll triggers (teleop bindings)
-    if (triggersEnabled_) {
-        for (std::size_t i = 0; i < triggerPolls_.size(); ++i) {
-            triggerPolls_[i]();
-        }
+    // 2. Poll triggers (teleop bindings). They always track their state, but
+    //    only schedule commands while enabled.
+    for (std::size_t i = 0; i < triggerPolls_.size(); ++i) {
+        triggerPolls_[i](triggersEnabled_);
     }
 
     // 3. Execute scheduled commands over a snapshot to stay re-entrancy safe

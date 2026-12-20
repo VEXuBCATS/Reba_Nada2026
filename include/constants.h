@@ -105,6 +105,13 @@ constexpr double ELEVATOR_RELEASE_DROP = ELEVATOR_RELEASE_DROP_IN * ELEVATOR_DEG
 // Tolerancia para considerar que el elevador ya llegó a su altura (autónomo).
 constexpr double ELEVATOR_TOLERANCE = 50;
 // ----------------------------------------------------------------------------
+//  Autónomo
+// ----------------------------------------------------------------------------
+// Lookahead del pure pursuit (pulgadas). Más grande = curvas más suaves pero
+// menos exactas; más chico = sigue la ruta más pegado pero puede oscilar.
+constexpr float PATH_LOOKAHEAD_IN = 18;
+
+// ----------------------------------------------------------------------------
 //  Teleoperado
 // ----------------------------------------------------------------------------
 constexpr int TELEOP_START_LEVEL = 1;          // nivel al iniciar el teleop

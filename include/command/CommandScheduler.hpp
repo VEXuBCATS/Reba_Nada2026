@@ -26,7 +26,9 @@ public:
     bool isScheduled(const CommandPtr& command) const;
     CommandPtr requiring(Subsystem* subsystem) const;
 
-    void addTriggerPoll(std::function<void()> pollFn);
+    // pollFn(enabled) se llama en cada run(); enabled = false mientras los
+    // triggers están apagados (el poll solo actualiza su estado).
+    void addTriggerPoll(std::function<void(bool enabled)> pollFn);
     void clearTriggers();
     void setTriggersEnabled(bool enabled);
     void setDefaultCommandsEnabled(bool enabled);
@@ -42,7 +44,7 @@ private:
     std::vector<CommandPtr> scheduledCommands_;
     std::unordered_map<Subsystem*, CommandPtr> requirements_;
     std::unordered_map<Subsystem*, CommandPtr> defaultCommands_;
-    std::vector<std::function<void()>> triggerPolls_;
+    std::vector<std::function<void(bool)>> triggerPolls_;
     bool triggersEnabled_ = false;
     bool defaultCommandsEnabled_ = true;
 };

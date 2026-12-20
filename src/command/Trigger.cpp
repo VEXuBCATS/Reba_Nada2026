@@ -31,61 +31,56 @@ Trigger Trigger::operator!() const {
     return Trigger([cond]() { return !(cond && cond()); });
 }
 
-const Trigger& Trigger::onTrue(CommandPtr command) const {
+// Registra un poll que detecta flancos de la condición. El estado anterior se
+// actualiza siempre, aunque los triggers estén apagados (autónomo): así, al
+// prenderlos, un botón que ya estaba presionado no cuenta como flanco nuevo.
+void Trigger::addEdgePoll(std::function<void(bool rising, bool falling)> onEdge) const {
     auto cond = condition_;
     auto prev = std::make_shared<bool>(false);
-    CommandScheduler::getInstance().addTriggerPoll([cond, prev, command]() {
-        const bool current = cond && cond();
-        if (!(*prev) && current) {
-            CommandScheduler::getInstance().schedule(command);
-        }
-        *prev = current;
+    CommandScheduler::getInstance().addTriggerPoll(
+        [cond, prev, onEdge = std::move(onEdge)](bool enabled) {
+            const bool current = cond && cond();
+            if (enabled) {
+                onEdge(!(*prev) && current, *prev && !current);
+            }
+            *prev = current;
+        });
+}
+
+const Trigger& Trigger::onTrue(CommandPtr command) const {
+    addEdgePoll([command](bool rising, bool /*falling*/) {
+        if (rising) CommandScheduler::getInstance().schedule(command);
     });
     return *this;
 }
 
 const Trigger& Trigger::onFalse(CommandPtr command) const {
-    auto cond = condition_;
-    auto prev = std::make_shared<bool>(false);
-    CommandScheduler::getInstance().addTriggerPoll([cond, prev, command]() {
-        const bool current = cond && cond();
-        if (*prev && !current) {
-            CommandScheduler::getInstance().schedule(command);
-        }
-        *prev = current;
+    addEdgePoll([command](bool /*rising*/, bool falling) {
+        if (falling) CommandScheduler::getInstance().schedule(command);
     });
     return *this;
 }
 
 const Trigger& Trigger::whileTrue(CommandPtr command) const {
-    auto cond = condition_;
-    auto prev = std::make_shared<bool>(false);
-    CommandScheduler::getInstance().addTriggerPoll([cond, prev, command]() {
-        const bool current = cond && cond();
-        if (!(*prev) && current) {
+    addEdgePoll([command](bool rising, bool falling) {
+        if (rising) {
             CommandScheduler::getInstance().schedule(command);
-        } else if (*prev && !current) {
+        } else if (falling) {
             CommandScheduler::getInstance().cancel(command);
         }
-        *prev = current;
     });
     return *this;
 }
 
 const Trigger& Trigger::toggleOnTrue(CommandPtr command) const {
-    auto cond = condition_;
-    auto prev = std::make_shared<bool>(false);
-    CommandScheduler::getInstance().addTriggerPoll([cond, prev, command]() {
-        const bool current = cond && cond();
-        if (!(*prev) && current) {
-            auto& scheduler = CommandScheduler::getInstance();
-            if (scheduler.isScheduled(command)) {
-                scheduler.cancel(command);
-            } else {
-                scheduler.schedule(command);
-            }
+    addEdgePoll([command](bool rising, bool /*falling*/) {
+        if (!rising) return;
+        auto& scheduler = CommandScheduler::getInstance();
+        if (scheduler.isScheduled(command)) {
+            scheduler.cancel(command);
+        } else {
+            scheduler.schedule(command);
         }
-        *prev = current;
     });
     return *this;
 }

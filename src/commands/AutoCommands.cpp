@@ -1,7 +1,9 @@
 #include "commands/AutoCommands.hpp"
 
 #include <cmath>
+#include <memory>
 
+#include "command/Commands.hpp"
 #include "constants.h"
 #include "pros/rtos.hpp"
 
@@ -99,3 +101,39 @@ bool ElevatorToLevelCommand::isFinished() {
     return std::fabs(elevator_.getPosition() - target_) <= ELEVATOR_TOLERANCE ||
            pros::millis() - startMs_ >= timeoutMs_;
 }
+
+// ----------------------------------------------------------------------------
+//  Atajos
+// ----------------------------------------------------------------------------
+namespace auton {
+
+cmd::CommandPtr setPose(DrivetrainSubsystem& drive, float x, float y, float theta) {
+    return cmd::instant([&drive, x, y, theta] { drive.setPose(x, y, theta); }, {&drive});
+}
+
+cmd::CommandPtr moveTo(DrivetrainSubsystem& drive, float x, float y, int timeout,
+                       lemlib::MoveToPointParams params) {
+    return std::make_shared<MoveToPointCommand>(drive, x, y, timeout, params);
+}
+
+cmd::CommandPtr turnTo(DrivetrainSubsystem& drive, float theta, int timeout,
+                       lemlib::TurnToHeadingParams params) {
+    return std::make_shared<TurnToHeadingCommand>(drive, theta, timeout, params);
+}
+
+cmd::CommandPtr swingTo(DrivetrainSubsystem& drive, float theta, lemlib::DriveSide lockedSide,
+                        int timeout, lemlib::SwingToHeadingParams params) {
+    return std::make_shared<SwingToHeadingCommand>(drive, theta, lockedSide, timeout, params);
+}
+
+cmd::CommandPtr followPath(DrivetrainSubsystem& drive, const asset& path, int timeout,
+                           bool forwards) {
+    return std::make_shared<FollowPathCommand>(drive, path, PATH_LOOKAHEAD_IN, timeout, forwards);
+}
+
+cmd::CommandPtr elevatorTo(ElevatorSubsystem& elevator, int level, int goalType,
+                           std::uint32_t timeoutMs) {
+    return std::make_shared<ElevatorToLevelCommand>(elevator, level, goalType, timeoutMs);
+}
+
+}  // namespace auton

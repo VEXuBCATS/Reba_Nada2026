@@ -23,6 +23,8 @@ public:
     const Trigger& toggleOnTrue(CommandPtr command) const;
 
 private:
+    void addEdgePoll(std::function<void(bool rising, bool falling)> onEdge) const;
+
     std::function<bool()> condition_;
 };
 

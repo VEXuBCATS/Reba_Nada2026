@@ -112,3 +112,36 @@ private:
     double target_ = 0;
     std::uint32_t startMs_ = 0;
 };
+
+// ============================================================================
+//  Atajos para escribir autónomos como una lista de pasos:
+//
+//    cmd::sequence({
+//        auton::setPose(drive, 0, -64, 0),
+//        auton::followPath(drive, path1_txt, 4000),
+//        auton::turnTo(drive, 180, 750),
+//        cmd::parallel({auton::moveTo(drive, 0, 24, 1000),
+//                       auton::elevatorTo(elevator, 0, GOAL_TALL, 1500)}),
+//    });
+// ============================================================================
+namespace auton {
+
+cmd::CommandPtr setPose(DrivetrainSubsystem& drive, float x, float y, float theta);
+
+cmd::CommandPtr moveTo(DrivetrainSubsystem& drive, float x, float y, int timeout,
+                       lemlib::MoveToPointParams params = {});
+
+cmd::CommandPtr turnTo(DrivetrainSubsystem& drive, float theta, int timeout,
+                       lemlib::TurnToHeadingParams params = {});
+
+cmd::CommandPtr swingTo(DrivetrainSubsystem& drive, float theta, lemlib::DriveSide lockedSide,
+                        int timeout, lemlib::SwingToHeadingParams params = {});
+
+// Pure pursuit con el lookahead de constants.h (PATH_LOOKAHEAD_IN).
+cmd::CommandPtr followPath(DrivetrainSubsystem& drive, const asset& path, int timeout,
+                           bool forwards = true);
+
+cmd::CommandPtr elevatorTo(ElevatorSubsystem& elevator, int level, int goalType,
+                           std::uint32_t timeoutMs);
+
+}  // namespace auton
