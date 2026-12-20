@@ -5,12 +5,12 @@
 #include <cstdio>
 #include <cstring>
 
+#include "RobotContainer.hpp"
 #include "autos.h"
 #include "bcatsLogo.h"
 #include "constants.h"
 #include "liblvgl/lvgl.h"
 #include "robotConfigs.h"
-#include "subsystems.h"
 
 namespace {
 
@@ -276,10 +276,11 @@ void updateScreen() {
     updateAuto();
 
     // Elevador
-    std::snprintf(text, sizeof(text), "%d", getSelectedLevel());
+    const ElevatorSubsystem& elevatorSubsystem = robot().elevator();
+    std::snprintf(text, sizeof(text), "%d", elevatorSubsystem.getSelectedLevel());
     setText(levelValue, text);
-    const int forced = getGoalTypeOverride();
-    const int goal = getNearestGoal();
+    const int forced = elevatorSubsystem.getGoalTypeOverride();
+    const int goal = robot().drivetrain().getNearestGoal();
     if (forced != GOAL_TYPE_AUTO) {
         std::snprintf(text, sizeof(text), "%s fijo", GOAL_TYPE_NAMES[forced]);
     } else if (goal >= 0) {
@@ -299,10 +300,11 @@ void updateScreen() {
 
     // Barra inferior: con L1 muestra el sensor de color (para calibrarlo);
     // si no, la posición del robot.
-    if (isToggleActive()) {
+    const ToggleSubsystem& toggleSubsystem = robot().toggle();
+    if (toggleSubsystem.isActive()) {
         std::snprintf(text, sizeof(text), "Color  hue %.0f   prox %d   %s",
                       colorSensor.get_hue(), static_cast<int>(colorSensor.get_proximity()),
-                      isToggleStopped() ? "LISTO" : "buscando");
+                      toggleSubsystem.isColorFound() ? "LISTO" : "buscando");
     } else {
         const lemlib::Pose pose = chassis.getPose();
         std::snprintf(text, sizeof(text), "X %.1f    Y %.1f    H %.1f", pose.x, pose.y,

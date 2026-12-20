@@ -5,10 +5,10 @@
 #include <cstring>
 #include <mutex>
 
+#include "RobotContainer.hpp"
 #include "autos.h"
 #include "constants.h"
 #include "robotConfigs.h"
-#include "subsystems.h"
 
 namespace {
 
@@ -26,16 +26,17 @@ void buildLine(int line, char* out) {
 
     if (line == 0) {
         // "NIVEL 3 TALL*": el * indica que el piloto forzó el tipo de goal.
-        const int forced = getGoalTypeOverride();
-        const int goal = getNearestGoal();
+        const ElevatorSubsystem& elevatorSubsystem = robot().elevator();
+        const int level = elevatorSubsystem.getSelectedLevel();
+        const int forced = elevatorSubsystem.getGoalTypeOverride();
+        const int goal = robot().drivetrain().getNearestGoal();
         if (forced != GOAL_TYPE_AUTO) {
-            std::snprintf(text, sizeof(text), "NIVEL %d %s*", getSelectedLevel(),
-                          GOAL_TYPE_NAMES[forced]);
+            std::snprintf(text, sizeof(text), "NIVEL %d %s*", level, GOAL_TYPE_NAMES[forced]);
         } else if (goal >= 0) {
-            std::snprintf(text, sizeof(text), "NIVEL %d %s", getSelectedLevel(),
+            std::snprintf(text, sizeof(text), "NIVEL %d %s", level,
                           GOAL_TYPE_NAMES[GOAL_TYPE[goal]]);
         } else {
-            std::snprintf(text, sizeof(text), "NIVEL %d", getSelectedLevel());
+            std::snprintf(text, sizeof(text), "NIVEL %d", level);
         }
     } else if (line == 1) {
         if (!allianceConfirmed) {

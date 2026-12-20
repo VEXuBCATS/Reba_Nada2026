@@ -27,4 +27,7 @@ extern pros::Rotation verticalEncoder;
 // Chasis (LemLib)
 extern lemlib::Chassis chassis;
 
+// Temperatura más alta (°C) entre los motores de un grupo.
+double maxTemperature(const pros::MotorGroup& motors);
+
 #endif // _ROBOT_CONFIGS_H_

@@ -113,6 +113,8 @@ El elevador necesita saber en qué tipo de goal va a colocar:
 | `autoTest` | Prueba | Recorrido de prueba desde (0, 0) |
 | `autoOffset` | Prueba | Gira 5 vueltas y muestra el offset de los tracking wheels |
 
+Cada autónomo es una función que regresa una secuencia de comandos
+(`cmd::sequence`); para hacer dos cosas a la vez se usa `cmd::parallel`.
 Para agregar un autónomo: escribir la función en `src/autos.cpp`, declararla en
 `include/autos.h` y agregarla a `AUTO_MODES`.
 
@@ -139,12 +141,29 @@ Chasis: ruedas omni 3.25", track width 15", 360 rpm.
 
 ## Estructura del código
 
+El código usa la estructura **Command-Based** (como en FRC), con el framework
+que hizo Pablo C. en `src/command/`:
+
+- Un **subsistema** es un mecanismo (chasis, elevador, garra, muñeca, toggle).
+  Sabe *cómo* moverse, pero no decide *cuándo*.
+- Un **comando** es una acción (recoger, soltar, buscar el color, ir a un punto).
+  Dice qué subsistemas usa; si otro comando necesita el mismo subsistema, el
+  anterior se cancela solo.
+- El **scheduler** corre los comandos activos cada 20 ms. Cuando un subsistema
+  está libre, corre su **comando por defecto** (por ejemplo, el elevador se
+  mantiene en el nivel elegido).
+- `RobotContainer` conecta los botones con los comandos.
+
 | Archivo | Contenido |
 |---|---|
 | `include/constants.h` | Todos los números ajustables (alturas, tiempos, colores) |
-| `src/main.cpp` | Inicio, autónomo y teleoperado (controles) |
-| `src/subsystems.cpp` | Elevador, metas, toggle y sensor de color |
-| `src/autos.cpp` | Autónomos y selector |
+| `src/main.cpp` | Inicio y modos (autónomo y teleoperado corren el scheduler) |
+| `src/RobotContainer.cpp` | **Botones del control** y comandos por defecto |
+| `src/subsystems/` | Chasis (y meta más cercana), elevador, garra/muñeca, toggle |
+| `src/commands/TeleopCommands.cpp` | Recoger (L2), soltar (R2), buscar color (L1), avisos de tiempo |
+| `src/commands/AutoCommands.cpp` | Movimientos de LemLib y elevador como comandos |
+| `src/autos.cpp` | Autónomos (secuencias de comandos) y selector |
+| `src/command/` | Framework Command-Based (scheduler, triggers, grupos) |
 | `src/robotConfigs.cpp` | Puertos, chasis y PID de LemLib |
 | `src/screen.cpp` | Pantalla del brain |
 | `src/controllerScreen.cpp` | Pantalla y vibraciones del control |
