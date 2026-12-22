@@ -20,9 +20,17 @@
 // ============================================================================
 
 namespace {
-void warnIfAllianceUnconfirmed() {
-    if (!allianceConfirmed) {
-        rumbleController("- - -");
+// El control vibra solo en tres casos: al terminar el autónomo (aquí), en los
+// avisos de tiempo del end game y cuando el toggle encuentra el color
+// (src/commands/TeleopCommands.cpp).
+bool autonomousRunning = false;
+
+// Vibra una sola vez al terminar el autónomo: cuando acaba la rutina o, si el
+// control de campo la corta antes, al pasar a disabled o al teleop.
+void notifyAutonomousEnded() {
+    if (autonomousRunning) {
+        autonomousRunning = false;
+        rumbleController("-");
     }
 }
 }  // namespace
@@ -42,12 +50,12 @@ void initialize() {
 
 void disabled() {
     robot().onDisabled();
+    notifyAutonomousEnded();
 }
 
 // Antes del match, conectado al control de campo.
 void competition_initialize() {
     ensureCompetitionAuto();
-    warnIfAllianceUnconfirmed();
 }
 
 void autonomous() {
@@ -62,6 +70,7 @@ void autonomous() {
 
     const std::uint32_t start = pros::millis();
     std::printf("[auto] %s: inicio\n", selectedAutoName());
+    autonomousRunning = true;
     scheduler.schedule(autoCommand);
     while (scheduler.isScheduled(autoCommand)) {
         scheduler.run();
@@ -70,11 +79,12 @@ void autonomous() {
     // Se ve con `pros terminal`: sirve para saber cuánto margen queda.
     std::printf("[auto] %s: terminó en %lu ms\n", selectedAutoName(),
                 static_cast<unsigned long>(pros::millis() - start));
+    notifyAutonomousEnded();
 }
 
 void opcontrol() {
     robot().onTeleopInit();
-    warnIfAllianceUnconfirmed();
+    notifyAutonomousEnded();
 
     auto& scheduler = cmd::CommandScheduler::getInstance();
     while (true) {

@@ -13,7 +13,7 @@ Todo número que se ajusta en pruebas vive en [`include/constants.h`](include/co
    posición en la que está al encender.
 2. Encender y **no mover el robot** mientras aparece "Calibrando..." (IMU).
 3. En la pantalla del brain, **tocar ROJO o AZUL** para confirmar la alianza.
-   Si no se confirma, el control vibra `- - -` y muestra `!! ALIANZA ??`.
+   Si no se confirma, el control muestra `!! ALIANZA ??`.
 4. Tocar la tarjeta del autónomo para elegirlo. Conectado al control de
    campo, los autónomos de prueba no aparecen.
 
@@ -39,11 +39,10 @@ Todo número que se ajusta en pruebas vive en [`include/constants.h`](include/co
 
 | Patrón | Significado |
 |---|---|
-| `.` (corta) | Cambió el nivel o el tipo de goal |
-| `-` (larga) | El nivel ya está en el tope, no cambió |
+| `-` (larga) | Terminó el autónomo |
 | `..` | El toggle encontró el color de la alianza |
 | `- -` | Quedan 30 s del periodo de manejo |
-| `- - -` | Quedan 15 s (también: alianza sin confirmar al iniciar) |
+| `- - -` | Quedan 15 s |
 
 ### Pantalla del control
 

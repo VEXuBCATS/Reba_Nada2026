@@ -61,21 +61,19 @@ void RobotContainer::configureBindings() {
     // R1: gira la garra 180° (alterna).
     controller_.r1().onTrue(cmd::instant([this] { wrist_.toggle(); }, {&wrist_}));
 
-    // Stick derecho Y: sube / baja un nivel por toque. Vibra corto si cambió
-    // y largo si ya estaba en el tope.
+    // Stick derecho Y: sube / baja un nivel por toque.
     auto changeLevel = [this](int step) {
-        const bool changed = elevator_.setSelectedLevel(elevator_.getSelectedLevel() + step);
-        rumbleController(changed ? "." : "-");
+        elevator_.setSelectedLevel(elevator_.getSelectedLevel() + step);
     };
     controller_.axisGreaterThan(pros::E_CONTROLLER_ANALOG_RIGHT_Y, STICK_LEVEL_THRESHOLD)
         .onTrue(cmd::instant([changeLevel] { changeLevel(1); }));
     controller_.axisLessThan(pros::E_CONTROLLER_ANALOG_RIGHT_Y, -STICK_LEVEL_THRESHOLD)
         .onTrue(cmd::instant([changeLevel] { changeLevel(-1); }));
 
-    // Flechas: forzar el tipo de goal (izquierda = automático). Vibra si cambió.
+    // Flechas: forzar el tipo de goal (izquierda = automático).
     auto bindGoalType = [this](const cmd::Trigger& button, int goalType) {
         button.onTrue(cmd::instant([this, goalType] {
-            if (elevator_.setGoalTypeOverride(goalType)) rumbleController(".");
+            elevator_.setGoalTypeOverride(goalType);
         }));
     };
     bindGoalType(controller_.up(), GOAL_TALL);
