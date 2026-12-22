@@ -114,7 +114,9 @@ constexpr float PATH_LOOKAHEAD_IN = 18;
 // ----------------------------------------------------------------------------
 //  Teleoperado
 // ----------------------------------------------------------------------------
-constexpr int TELEOP_START_LEVEL = 1;          // nivel al iniciar el teleop
+// Nivel al iniciar el teleop. En 0 para no salirse de la medida de inicio
+// (24" de alto): el nivel 1 sube la pinza a ~15" y el robot pasa de 24".
+constexpr int TELEOP_START_LEVEL = 0;
 constexpr int LEVEL_AFTER_INTAKE = 1;          // nivel mínimo después de recoger (L2)
 // Al terminar de soltar (soltar R2) el nivel elegido sube uno, porque la pila
 // creció una pieza. false = el nivel se queda igual.
