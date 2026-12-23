@@ -6,6 +6,7 @@
 #include "subsystems/ElevatorSubsystem.hpp"
 #include "subsystems/PneumaticSubsystems.hpp"
 #include "subsystems/ToggleSubsystem.hpp"
+#include "subsystems/LedSubsystem.hpp"
 
 // ============================================================================
 //  RobotContainer: dueño de los subsistemas. Aquí se conectan los botones
@@ -35,6 +36,7 @@ public:
     ClawSubsystem& claw() { return claw_; }
     WristSubsystem& wrist() { return wrist_; }
     ToggleSubsystem& toggle() { return toggle_; }
+    LedSubsystem& led() { return led_; }
 
 private:
     void configureDefaultCommands();
@@ -48,6 +50,7 @@ private:
     ClawSubsystem claw_;
     WristSubsystem wrist_;
     ToggleSubsystem toggle_;
+    LedSubsystem led_;
 };
 
 // El robot (una sola instancia). Se crea la primera vez que se llama; la

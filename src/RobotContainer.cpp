@@ -15,7 +15,9 @@ RobotContainer& robot() {
 }
 
 RobotContainer::RobotContainer()
-    : controller_(pros::E_CONTROLLER_MASTER), elevator_(drivetrain_) {}
+    : controller_(pros::E_CONTROLLER_MASTER),
+      elevator_(drivetrain_),
+      led_(elevator_, toggle_) {}
 
 void RobotContainer::initialize() {
     auto& scheduler = cmd::CommandScheduler::getInstance();
@@ -24,6 +26,7 @@ void RobotContainer::initialize() {
     scheduler.registerSubsystem(&claw_);
     scheduler.registerSubsystem(&wrist_);
     scheduler.registerSubsystem(&toggle_);
+    scheduler.registerSubsystem(&led_);
 
     drivetrain_.calibrate();
     elevator_.initialize();
@@ -49,6 +52,9 @@ void RobotContainer::configureDefaultCommands() {
 
     // Garra: cerrada si nadie la está usando.
     claw_.setDefaultCommand(cmd::run([this] { claw_.retract(); }, {&claw_}));
+
+    led_.setDefaultCommand(
+    cmd::run([this] { led_.setMode(LedSubsystem::Mode::ALLIANCE); }, {&led_}));
 }
 
 // ----------------------------------------------------------------------------
@@ -56,7 +62,8 @@ void RobotContainer::configureDefaultCommands() {
 // ----------------------------------------------------------------------------
 void RobotContainer::configureBindings() {
     // L1 (mantener): toggle hasta encontrar el color de la alianza.
-    controller_.l1().whileTrue(std::make_shared<FindAllianceColorCommand>(toggle_));
+    controller_.l1().whileTrue(std::make_shared<FindAllianceColorCommand>(toggle_))
+    .whileTrue(cmd::run([this] { led_.setMode(LedSubsystem::Mode::TOGGLE_SEARCH); }, {&led_}));
 
     // R1: gira la garra 180° (alterna).
     controller_.r1().onTrue(cmd::instant([this] { wrist_.toggle(); }, {&wrist_}));
@@ -87,6 +94,7 @@ void RobotContainer::configureBindings() {
     auto settleAfterIntake = cmd::wait(INTAKE_SETTLE_MS, {&elevator_});
     controller_.l2()
         .whileTrue(std::make_shared<IntakeCommand>(elevator_, claw_, wrist_))
+        .whileTrue(cmd::run([this] { led_.setMode(LedSubsystem::Mode::INTAKE); }, {&led_}))
         .onFalse(cmd::instant([this, settleAfterIntake] {
             if (!controller_.isPressed(pros::E_CONTROLLER_DIGITAL_R2)) {
                 cmd::CommandScheduler::getInstance().schedule(settleAfterIntake);
@@ -97,6 +105,7 @@ void RobotContainer::configureBindings() {
     // así que el nivel sube uno.
     controller_.r2()
         .whileTrue(std::make_shared<ReleaseCommand>(elevator_, claw_))
+        .whileTrue(cmd::run([this] { led_.setMode(LedSubsystem::Mode::RELEASE); }, {&led_}))
         .onFalse(cmd::instant([this] {
             if (ADVANCE_LEVEL_AFTER_RELEASE && elevator_.getSelectedLevel() != 0) {
                 elevator_.setSelectedLevel(elevator_.getSelectedLevel() + 1);
@@ -114,6 +123,7 @@ void RobotContainer::stopEverything() {
     scheduler.setDefaultCommandsEnabled(false);
     drivetrain_.cancelAllMotions();
     toggle_.stop();
+    led_.setMode(LedSubsystem::Mode::ALLIANCE);
 }
 
 void RobotContainer::onAutonomousInit() {

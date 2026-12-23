@@ -86,6 +86,8 @@ lemlib::ExpoDriveCurve steerCurve(DRIVE_DEADBAND, DRIVE_MIN_OUTPUT, DRIVE_CURVE)
 lemlib::Chassis chassis(drivetrain, lateralController, angularController, odomSensors,
                         &throttleCurve, &steerCurve);
 
+pros::adi::Led leds(LED_ADI_PORT, LED_COUNT);
+
 double maxTemperature(const pros::MotorGroup& motors) {
     const std::vector<double> temperatures = motors.get_temperature_all();
     return temperatures.empty() ? 0 : *std::max_element(temperatures.begin(), temperatures.end());

@@ -3,10 +3,13 @@
 
 #include "api.h"
 #include "lemlib/api.hpp"
+#include "pros/adi.hpp"
 
 // Hardware de Rocky. Los objetos se definen en robotConfigs.cpp.
 
 extern pros::Controller master;
+
+extern pros::adi::Led leds;
 
 // Neumática
 extern pros::adi::Pneumatics claw;   // garra: abre / cierra

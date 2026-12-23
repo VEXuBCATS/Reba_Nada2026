@@ -11,6 +11,10 @@ bool isRed(double hue) {
 bool isBlue(double hue) {
     return hue > BLUE_HUE_MIN && hue < BLUE_HUE_MAX;
 }
+
+bool isYellow(double hue) {
+    return hue >= YELLOW_HUE_MIN && hue <= YELLOW_HUE_MAX;
+}
 }  // namespace
 
 void ToggleSubsystem::initialize() {
@@ -49,7 +53,16 @@ bool ToggleSubsystem::isPieceInFront() const {
 }
 
 bool ToggleSubsystem::isAllianceColorDetected() const {
-    if (!isPieceInFront()) return false;
+    const DetectedColor detected = getDetectedColor();
+    return (currentAlliance == RED) ? (detected == DetectedColor::RED)
+                                    : (detected == DetectedColor::BLUE);
+}
+
+ToggleSubsystem::DetectedColor ToggleSubsystem::getDetectedColor() const {
+    if (!isPieceInFront()) return DetectedColor::NONE;
     const double hue = colorSensor.get_hue();
-    return (currentAlliance == RED) ? isRed(hue) : isBlue(hue);
+    if (isRed(hue)) return DetectedColor::RED;
+    if (isBlue(hue)) return DetectedColor::BLUE;
+    if (isYellow(hue)) return DetectedColor::YELLOW;
+    return DetectedColor::NONE;
 }

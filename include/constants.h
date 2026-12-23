@@ -1,6 +1,7 @@
 #ifndef _CONSTANTS_H_
 #define _CONSTANTS_H_
 
+#include <cstddef>
 #include <cstdint>
 #include "lemlib/api.hpp"
 
@@ -163,7 +164,33 @@ constexpr int COLOR_MIN_PROXIMITY = 100;
 // Rangos de hue (0-360) del sensor óptico.
 constexpr double RED_HUE_MIN = 345;   // el rojo da la vuelta: > 345 o < 15
 constexpr double RED_HUE_MAX = 15;
+constexpr double YELLOW_HUE_MIN = 35;
+constexpr double YELLOW_HUE_MAX = 85;
 constexpr double BLUE_HUE_MIN = 180;
 constexpr double BLUE_HUE_MAX = 300;
+
+// ----------------------------------------------------------------------------
+//  Tira LED RGB direccionable (60 LEDs, índices 0..59)
+// ----------------------------------------------------------------------------
+constexpr char LED_ADI_PORT = 'C';
+constexpr std::uint32_t LED_COUNT = 60;
+
+// Segmentos de la tira (los índices son 0-based: LED #N del robot = N - 1).
+//   Derecha (vertical):  LEDs  1..17 → índices  0..16 (17 LEDs)
+//   Centro (horizontal): LEDs 18..44 → índices 17..43 (27 LEDs)
+//   Izquierda (vertical): LEDs 45..60 → índices 44..59 (16 LEDs)
+constexpr std::size_t LED_RIGHT_START = 0;
+constexpr std::size_t LED_RIGHT_COUNT = 17;
+constexpr std::size_t LED_CENTER_START = 17;
+constexpr std::size_t LED_CENTER_COUNT = 27;
+constexpr std::size_t LED_LEFT_START = 44;
+constexpr std::size_t LED_LEFT_COUNT = 16;
+
+// Dirección de llenado de las barras verticales (true = se llena hacia el índice menor).
+// En un montaje en "U" (sube por la derecha, cruza el centro, baja por la izquierda):
+//   derecha: false (0 abajo → 16 arriba)
+//   izquierda: true (59 abajo → 44 arriba)
+constexpr bool LED_RIGHT_REVERSED = false;
+constexpr bool LED_LEFT_REVERSED = true;
 
 #endif // _CONSTANTS_H_

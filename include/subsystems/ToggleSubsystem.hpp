@@ -6,6 +6,9 @@
 // girar hasta que la pieza muestre el color de la alianza.
 class ToggleSubsystem : public cmd::Subsystem {
 public:
+    // Color que detecta actualmente el sensor óptico.
+    enum class DetectedColor { NONE, RED, BLUE, YELLOW };
+
     // Motor con freno hold (se frena en seco) y sensor con medición rápida.
     void initialize();
 
@@ -21,6 +24,8 @@ public:
     bool isPieceInFront() const;
     // true si hay una pieza enfrente y es del color de nuestra alianza.
     bool isAllianceColorDetected() const;
+    // Color detectado si hay una pieza enfrente (NONE si no hay pieza o no coincide).
+    DetectedColor getDetectedColor() const;
 
     // Para las pantallas: buscando (L1 presionado) / ya encontró el color.
     bool isActive() const { return active_; }
