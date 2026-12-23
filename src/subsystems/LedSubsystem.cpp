@@ -68,7 +68,6 @@ void LedSubsystem::periodic() {
 }
 
 std::uint32_t LedSubsystem::allianceColor() const {
-    if (!allianceConfirmed) return COLOR_WHITE_DIM;
     return (currentAlliance == RED) ? COLOR_RED : COLOR_BLUE;
 }
 
